@@ -15,6 +15,12 @@
 #            RAILWAY_WORKER_STOPPED=yes: two workers must never consume the same queues.
 #   status   print URLs, revisions and the OAuth callback to configure
 #
+# Low-cost mode (not in the default list; see deploy/CLOUD_RUN.md, "Low-cost mode"):
+#   drain      Cloud Run job eval-drain: the worker in drain mode, processes the queues, exits
+#   schedule   Cloud Scheduler: run eval-drain every 15 min, and GET each KEEP_WARM_URLS
+#              every 10 min so those services rarely cold-start
+#   worker-off scale the always-on worker pool to 0 instances (worker-on: back to 1)
+#
 # Nothing secret is printed or written to disk; values go straight into Secret Manager.
 set -euo pipefail
 
@@ -202,9 +208,63 @@ step_status() {
   echo "                     Authorization callback URL: $WEB_URL/api/auth/callback/github"
 }
 
+DRAIN="${DRAIN_JOB:-eval-drain}"
+DRAIN_SCHEDULE="${DRAIN_SCHEDULE:-*/15 * * * *}"
+KEEP_WARM_SCHEDULE="${KEEP_WARM_SCHEDULE:-*/10 * * * *}"
+KEEP_WARM_URLS="${KEEP_WARM_URLS:-}"   # space-separated public URLs to ping
+
+step_drain() {
+  log "drain job $DRAIN (worker in drain mode)"
+  gcloud run jobs deploy "$DRAIN" --image="$IMAGE" --region="$REGION" \
+    --set-env-vars="ROLE=worker,WORKER_DRAIN=1,WORKER_IDLE_EXIT_SECONDS=10,WORKER_MAX_SECONDS=480,JUDGE_MODEL=$JUDGE_MODEL${RAG_RETRIEVAL:+,RAG_RETRIEVAL=$RAG_RETRIEVAL}" \
+    --set-secrets="$(secrets_flag eval-database-url eval-direct-url gemini)" \
+    --tasks=1 --parallelism=1 --max-retries=0 --task-timeout=540 --cpu=1 --memory=512Mi
+}
+
+upsert_scheduler() {  # upsert_scheduler NAME SCHEDULE gcloud-http-args...
+  local name="$1" schedule="$2"; shift 2
+  if gcloud scheduler jobs describe "$name" --location="$REGION" >/dev/null 2>&1; then
+    gcloud scheduler jobs update http "$name" --location="$REGION" --schedule="$schedule" --time-zone=UTC "$@" >/dev/null
+    echo "   updated $name ($schedule)"
+  else
+    gcloud scheduler jobs create http "$name" --location="$REGION" --schedule="$schedule" --time-zone=UTC "$@" >/dev/null
+    echo "   created $name ($schedule)"
+  fi
+}
+
+step_schedule() {
+  log "Cloud Scheduler (3 jobs per billing account are free)"
+  gcloud services enable cloudscheduler.googleapis.com
+  # The scheduler calls the Run API as the runtime service account, which needs to run the job.
+  gcloud run jobs add-iam-policy-binding "$DRAIN" --region="$REGION" \
+    --member="serviceAccount:$RUN_SA" --role=roles/run.invoker >/dev/null
+  upsert_scheduler "$DRAIN-schedule" "$DRAIN_SCHEDULE" \
+    --uri="https://run.googleapis.com/v2/projects/$PROJECT/locations/$REGION/jobs/$DRAIN:run" \
+    --http-method=POST --oauth-service-account-email="$RUN_SA" \
+    --oauth-token-scope=https://www.googleapis.com/auth/cloud-platform
+  local u
+  for u in $KEEP_WARM_URLS; do
+    local host="${u#https://}"; host="${host%%/*}"; host="${host%%.*}"
+    upsert_scheduler "keep-warm-$host" "$KEEP_WARM_SCHEDULE" \
+      --uri="$u" --http-method=GET --attempt-deadline=180s
+  done
+}
+
+step_worker-off() {
+  log "worker pool $WORKER -> 0 instances (evaluations wait for the next eval-drain run)"
+  worker_pools_gcloud || die "gcloud run worker-pools unavailable"
+  gcloud run worker-pools update "$WORKER" --region="$REGION" --instances=0
+}
+
+step_worker-on() {
+  log "worker pool $WORKER -> 1 instance"
+  worker_pools_gcloud || die "gcloud run worker-pools unavailable"
+  gcloud run worker-pools update "$WORKER" --region="$REGION" --instances=1
+}
+
 for s in "${STEPS[@]}"; do
   case "$s" in
-    backup|apis|secrets|image|migrate|web|worker|status) "step_$s" ;;
+    backup|apis|secrets|image|migrate|web|worker|status|drain|schedule|worker-off|worker-on) "step_$s" ;;
     *) die "unknown step: $s" ;;
   esac
 done

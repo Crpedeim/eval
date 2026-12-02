@@ -133,18 +133,50 @@ await boss.work<EvalJobData>(EVAL_DLQ, { batchSize: 1 }, async (jobs) => {
   // later. Stop polling and give in-flight jobs a few seconds; anything unfinished is
   // retried by pg-boss after its expiry, and the idempotent claims make that safe.
   let stopping = false;
-  for (const sig of ["SIGTERM", "SIGINT"] as const) {
-    process.on(sig, async () => {
-      if (stopping) return;
-      stopping = true;
-      log.info("worker.stopping", { signal: sig });
+  const stop = async (reason: string, extra: Record<string, unknown> = {}) => {
+    if (stopping) return;
+    stopping = true;
+    log.info("worker.stopping", { reason, ...extra });
+    try {
+      await boss.stop({ graceful: true, timeout: 8000 });
+    } finally {
+      await db.$disconnect();
+      process.exit(0);
+    }
+  };
+  for (const sig of ["SIGTERM", "SIGINT"] as const) process.on(sig, () => void stop(sig));
+
+  // Drain mode (WORKER_DRAIN=1), for running the worker as a scheduled Cloud Run job instead
+  // of an always-on instance: process whatever is queued, then exit once no job is ready or
+  // active for WORKER_IDLE_EXIT_SECONDS, or after WORKER_MAX_SECONDS at the latest. Retries
+  // scheduled for later (start_after in the future) are left for the next run.
+  if (process.env.WORKER_DRAIN === "1") {
+    const idleExitMs = Number(process.env.WORKER_IDLE_EXIT_SECONDS ?? 10) * 1000;
+    const maxMs = Number(process.env.WORKER_MAX_SECONDS ?? 480) * 1000;
+    const started = Date.now();
+    let idleSince: number | null = null;
+    const queues = [EVAL_QUEUE, EVAL_DLQ, INGEST_QUEUE, INGEST_DLQ, RAG_EVAL_QUEUE, RAG_EVAL_DLQ];
+    const timer = setInterval(async () => {
       try {
-        await boss.stop({ graceful: true, timeout: 8000 });
-      } finally {
-        await db.$disconnect();
-        process.exit(0);
+        const [{ n }] = await db.$queryRaw<{ n: number }[]>`
+          select count(*)::int as n from pgboss.job
+          where name = any(${queues}::text[])
+            and (state = 'active' or (state in ('created', 'retry') and start_after <= now()))`;
+        const now = Date.now();
+        idleSince = n > 0 ? null : (idleSince ?? now);
+        if (idleSince !== null && now - idleSince >= idleExitMs) {
+          clearInterval(timer);
+          await stop("drained", { ranMs: now - started });
+        } else if (now - started >= maxMs) {
+          clearInterval(timer);
+          await stop("max_runtime", { ranMs: now - started, pending: n });
+        }
+      } catch (e) {
+        log.warn("worker.drain_check_failed", { error: e instanceof Error ? e.message : String(e) });
       }
-    });
+    }, 2000);
+    console.log(`[worker] drain mode: exit after ${idleExitMs / 1000}s idle, at most ${maxMs / 1000}s`);
+    return;
   }
 
   // A Cloud Run *service* must answer HTTP on $PORT (the fallback when worker pools are not
