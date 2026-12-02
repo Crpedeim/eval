@@ -10,6 +10,13 @@ us-central1, https://eval-web-827630707333.us-central1.run.app), worker on a Clo
 worker pool (`eval-worker`), migrations as a Cloud Run job, secrets in Secret Manager,
 database unchanged (the same Neon Postgres, AWS us-east-1). The Railway services are offline.
 
+**Since 2026-12-02 [ran]:** low-cost mode. The worker pool is at 0 instances; the worker
+runs as the Cloud Run job `eval-drain` (drain mode: process the queue, exit when idle),
+started every 15 min by Cloud Scheduler, and two keep-warm pings (every 10 min) hit the eval
+and TriageAI sites. Verified: with the pool at 0, a trace's evaluations stayed queued and then
+settled on the next drain run (attempt 1); idle drain runs take 63–64 s, ~47 s of it
+container start. A cold TriageAI request took 65.2 s; warm pings 12 ms.
+
 ---
 
 ## 1. What the platform does (plain words)

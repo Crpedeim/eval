@@ -44,7 +44,7 @@ flowchart LR
     Client[Customer app] -->|POST /api/v1/traces<br/>API key| Web[eval-web<br/>Cloud Run service, min 0]
     User[User] -->|GitHub OAuth| Web
     Web -->|one transaction:<br/>Trace + Spans + EvalRuns + jobs| DB[(Neon Postgres<br/>+ pgvector + pg-boss)]
-    DB -.->|pgboss.job| Worker[eval-worker<br/>Cloud Run worker pool, 1 instance]
+    DB -.->|pgboss.job| Worker[worker<br/>Cloud Run job eval-drain, every 15 min<br/>or worker pool eval-worker]
     Worker -->|claim / settle| DB
     Worker -->|llm_judge, RAG generate, embed| LLM[Gemini API]
     Worker -.->|retries exhausted| DLQ[Dead-letter queue]
@@ -56,9 +56,12 @@ flowchart LR
 **Two processes, one image, different entry points.** The web service answers HTTP requests
 and must return quickly. The worker is a long-lived process that polls the queue and has no
 HTTP surface at all. On Google Cloud Run the web app is a request-scaled service (scales to
-zero) and the worker is a **worker pool**, Cloud Run's resource for always-on background
-work without an endpoint; migrations run as a Cloud Run job. Secrets live in Secret Manager.
-Details, costs and the cutover procedure: [deploy/CLOUD_RUN.md](deploy/CLOUD_RUN.md).
+zero). The worker can run as a **worker pool**, Cloud Run's resource for always-on background
+work without an endpoint, or, as it does now to keep the bill near zero, as a Cloud Run
+**job** in drain mode that Cloud Scheduler starts every 15 minutes: it processes whatever is
+queued and exits. Evaluations then settle within minutes instead of seconds. Migrations run
+as a Cloud Run job; secrets live in Secret Manager. Details, costs and the cutover procedure:
+[deploy/CLOUD_RUN.md](deploy/CLOUD_RUN.md).
 (Until 2026-11-17 it ran on Railway as two services; that deployment is offline.)
 
 The queue lives in the same Postgres as the application data (pg-boss), which is what makes
@@ -411,15 +414,17 @@ PROJECT=<gcp-project-id> RAILWAY_WORKER_STOPPED=yes ./deploy/deploy_cloud_run.sh
 ```
 
 Full procedure, why a worker pool, monthly cost and what costs money while idle:
-[deploy/CLOUD_RUN.md](deploy/CLOUD_RUN.md). The always-on worker is the only idle cost
-(about $30.75 per 30 days at Cloud Run list prices for 1 vCPU / 512 MiB).
+[deploy/CLOUD_RUN.md](deploy/CLOUD_RUN.md). An always-on worker pool costs about $30.75 per
+30 days at list price (1 vCPU / 512 MiB); the scheduled drain job used now is ~185,000
+vCPU-seconds a month, inside Cloud Run's job free tier (about $3.52 at full list price), and
+keep-warm pings keep cold starts rare. Low-cost mode: CLOUD_RUN.md, "Low-cost mode".
 
 ### Measured on the live deployment (2026-11-17)
 
 | | |
 |---|---|
 | `POST /api/v1/traces`, server-side (Cloud Run request log) | p50 258 ms, p95 595 ms |
-| Trace stored → its evaluations settled (assertion + LLM judge) | p50 6.5 s, p95 12.2 s (idle worker) |
+| Trace stored → its evaluations settled (assertion + LLM judge) | p50 6.5 s, p95 12.2 s with the always-on worker; within ~15 min in the current low-cost mode |
 | Web cold start, first request on a new instance | 1.94–3.71 s server-side, 2.51 s client TTFB (was 14.09 s / 14.85 s before switching to the Next.js standalone server) |
 | Document upload → chunked and embedded | 3 files, 55 chunks, 7.8 s |
 | RAG eval from the Run evaluation button, 34 questions | recall@5 1.000, judges 1.00, p50 2.2 s per answer, $0.0067 per evaluated answer, 488 s until every judge run settled |

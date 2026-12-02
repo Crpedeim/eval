@@ -6,7 +6,9 @@ the Railway deployment used. Everything below is done by `deploy/deploy_cloud_ru
 | Piece | Cloud Run resource | Settings |
 |---|---|---|
 | Web (Next.js, UI + `/api/v1/*`) | service `eval-web` | min 0, max 3 instances, 1 vCPU, 1 GiB, concurrency 40, startup CPU boost, public |
-| Worker (pg-boss consumer, no HTTP) | **worker pool** `eval-worker` | exactly 1 instance (manual scaling), 1 vCPU, 512 MiB |
+| Worker (pg-boss consumer, no HTTP) | **job** `eval-drain`, run every 15 min by Cloud Scheduler (current, low-cost mode) | drain mode: processes the queues, exits after 4 s idle (max 480 s); 1 vCPU, 512 MiB |
+| Worker, always-on (optional) | **worker pool** `eval-worker` | **0 instances since 2026-12-02**; `worker-on` sets 1 instance, 1 vCPU, 512 MiB |
+| Keep-warm pings | Cloud Scheduler `keep-warm-*` | `GET /` every 10 min on `eval-web` and `triage-ai` |
 | Migrations | job `eval-migrate` | `prisma migrate deploy`, run on each deploy, then exits |
 | Image | Artifact Registry `eval/eval-platform:<git sha>` | one image, `ROLE=web|worker|migrate`; cleanup policy keeps the 3 newest |
 | Secrets | Secret Manager | `eval-database-url`, `eval-direct-url`, `eval-auth-secret`, `eval-auth-github-id`, `eval-auth-github-secret`; Gemini key from the existing `gemini-api-key` |
@@ -39,14 +41,52 @@ about $5.22 off either worker-pool line, but it is per billing account and this 
 runs TriageAI, so whether any of it is left is not knowable from here. These are computed
 from list prices, not measured bills; check Billing → Reports after a few days.
 
+## Low-cost mode (current since 2026-12-02)
+
+The always-on worker pool cost more than the project's monthly budget by itself, so the
+worker now runs as a scheduled Cloud Run job and the pool is at 0 instances:
+
+```bash
+PROJECT=gen-lang-client-0005933941 ./deploy/deploy_cloud_run.sh drain
+PROJECT=gen-lang-client-0005933941 KEEP_WARM_URLS="https://triage-ai-djfukd3v2a-uc.a.run.app/ https://eval-web-827630707333.us-central1.run.app/" ./deploy/deploy_cloud_run.sh schedule
+PROJECT=gen-lang-client-0005933941 ./deploy/deploy_cloud_run.sh worker-off     # worker-on to undo
+```
+
+- `eval-drain` is the same image with `ROLE=worker WORKER_DRAIN=1`: the worker processes
+  everything that is ready, then exits once no job has been ready or active for
+  `WORKER_IDLE_EXIT_SECONDS` (4), or after `WORKER_MAX_SECONDS` (480). Retries scheduled for
+  later wait for the next run. Cloud Scheduler starts it every 15 minutes through the Run
+  API as the runtime service account (granted `roles/run.invoker` on the job).
+- Effect: the site, dashboards, traces, RAG pages and `POST /api/v1/traces` work as before;
+  evaluations, document ingestion and RAG eval items settle within ~15 min instead of
+  seconds. For a live demo, `worker-on` restores the instant worker (and its cost).
+- Measured on 2026-12-02: with the pool at 0, a trace's 2 evaluations stayed `queued`, then
+  settled (`done`, attempt 1) on the next drain run. Drain executions: 116 s for the first
+  run of a new image, 63.2–64.3 s when idle, 85.6 s when processing jobs, of which ~47 s is
+  container start (the 463 MB image; precompiling the worker with esbuild saved nothing
+  measurable locally, so startup is the image, not TypeScript).
+- Cost, computed from list prices (https://cloud.google.com/run/pricing, Jobs, read
+  2026-12-02: $0.000018 per vCPU-s, $0.000002 per GiB-s, free tier 240,000 vCPU-s and
+  450,000 GiB-s per month): 96 runs a day × ~64 s ≈ 185,000 vCPU-s and 93,000 GiB-s per 30
+  days, inside the free tier if nothing else uses it, about $3.52 at full list price
+  otherwise, vs $30.75 for the always-on pool.
+- Keep-warm: Cloud Run keeps an idle instance for a while after a request, and request-based
+  billing does not charge for that idle time, so a `GET /` every 10 minutes means visitors
+  rarely hit a cold start. Measured: the first TriageAI ping hit a cold instance and took
+  65.2 s; the next pings were served in 12 ms (TriageAI) and 69 ms (eval). This lowers the
+  chance of a cold start; it does not guarantee a warm instance.
+- Cloud Scheduler: 3 jobs per billing account per month are free, $0.10 per job per 31 days
+  after that (https://cloud.google.com/scheduler/pricing, read 2026-12-02). This setup uses 3.
+
 ## What costs money while idle
 
-- **The worker: always.** One instance runs 24/7 (see the table). This is the only
-  always-on compute.
+- **Worker:** nothing always-on in low-cost mode, only the `eval-drain` runs (above). With
+  the worker pool on, one instance runs 24/7 (see the table).
 - Web: nothing while idle (min 0 instances, request-based billing). The first request after
   it scales to zero pays a cold start (measured below).
-- Neon: billed by Neon, unchanged by this move. Note that the worker keeps a connection open
-  and polls every 2 s, so on Neon plans with scale-to-zero the compute never suspends.
+- Neon: billed by Neon, unchanged by this move. With the always-on worker, it keeps a
+  connection open and polls every 2 s, so on Neon plans with scale-to-zero the compute never
+  suspends; in low-cost mode Neon is only woken by the drain runs and by real traffic.
 - Artifact Registry: images are ~460 MB each; storage above 0.5 GB is billed. The cleanup
   policy keeps the 3 newest.
 - Secret Manager: 5 secrets plus access operations, cents per month.

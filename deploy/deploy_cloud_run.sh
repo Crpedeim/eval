@@ -216,7 +216,7 @@ KEEP_WARM_URLS="${KEEP_WARM_URLS:-}"   # space-separated public URLs to ping
 step_drain() {
   log "drain job $DRAIN (worker in drain mode)"
   gcloud run jobs deploy "$DRAIN" --image="$IMAGE" --region="$REGION" \
-    --set-env-vars="ROLE=worker,WORKER_DRAIN=1,WORKER_IDLE_EXIT_SECONDS=10,WORKER_MAX_SECONDS=480,JUDGE_MODEL=$JUDGE_MODEL${RAG_RETRIEVAL:+,RAG_RETRIEVAL=$RAG_RETRIEVAL}" \
+    --set-env-vars="ROLE=worker,WORKER_DRAIN=1,WORKER_IDLE_EXIT_SECONDS=4,WORKER_MAX_SECONDS=480,JUDGE_MODEL=$JUDGE_MODEL${RAG_RETRIEVAL:+,RAG_RETRIEVAL=$RAG_RETRIEVAL}" \
     --set-secrets="$(secrets_flag eval-database-url eval-direct-url gemini)" \
     --tasks=1 --parallelism=1 --max-retries=0 --task-timeout=540 --cpu=1 --memory=512Mi
 }
