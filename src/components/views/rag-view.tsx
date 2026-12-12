@@ -43,7 +43,8 @@ function RunCard({ r, basePath }: { r: Run; basePath: string }) {
           <Metric label={`Recall@${r.run.k}`} value={fmtScore(r.retrieval.recallAtK, 3)} />
           <Metric label="MRR" value={fmtScore(r.retrieval.mrr, 3)} />
           <Metric label="p95" value={fmtMs(r.latency.request.p95Ms)} />
-          {r.judges.slice(0, 2).map((j) => (
+          {/* the RAG judges first; unscoped evaluators (assertions) also run on rag.answer traces */}
+          {[...r.judges].sort((x, y) => Number(!x.evaluator.startsWith("rag-")) - Number(!y.evaluator.startsWith("rag-"))).slice(0, 2).map((j) => (
             <Metric key={j.evaluator} label={j.evaluator.replace(/^rag-/, "")} value={fmtScore(j.meanScore)} />
           ))}
           <Metric label="$/answer incl. judges" value={fmtUsd(r.cost.meanPerEvalAnswerUsd ?? r.cost.meanPerRequestFromSpansUsd)} />
