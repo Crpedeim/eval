@@ -1,14 +1,18 @@
-import { Card } from "./ui";
+import { CornerDownRight, FileText } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { fmtMs, fmtUsd } from "@/lib/format";
 
 type SpanRow = {
   id: string;
   name: string;
   model: string | null;
-  startedAt: Date;
+  startedAt: Date | string;
   latencyMs: number;
   promptTokens: number;
   completionTokens: number;
-  costUsd: unknown; // Prisma Decimal
+  costUsd: unknown; // number, or a Prisma Decimal
   metadata: unknown;
   spanKey?: string | null;
   parentKey?: string | null;
@@ -41,7 +45,15 @@ export function spanTree<T extends SpanRow>(spans: T[]): { span: T; depth: numbe
   return out;
 }
 
-/** Waterfall of a trace's steps with latency, tokens, tokens/sec and cost per step. */
+const KIND_BAR: Record<string, string> = {
+  agent: "bg-chart-1",
+  llm: "bg-chart-4",
+  tool: "bg-chart-3",
+  retrieval: "bg-chart-2",
+  turn: "bg-chart-1",
+};
+
+/** Waterfall of a trace's steps: nesting, timing bar, latency, tokens, tokens/sec and cost per step. */
 export function SpansCard({ spans }: { spans: SpanRow[] }) {
   if (spans.length === 0) return null;
   const t0 = Math.min(...spans.map((s) => new Date(s.startedAt).getTime()));
@@ -51,53 +63,53 @@ export function SpansCard({ spans }: { spans: SpanRow[] }) {
   const rows = spanTree(spans);
 
   return (
-    <Card title={`Spans · ${total}ms · $${totalCost.toFixed(6)}`}>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b text-left text-gray-500">
-            <th className="py-2">Step</th><th>Model</th><th className="w-1/3">Timeline</th>
-            <th>Latency</th><th>Tokens in / out</th><th>Tok/s</th><th>Cost</th>
-          </tr>
-        </thead>
-        <tbody>
+    <Card>
+      <CardHeader>
+        <CardTitle>Spans</CardTitle>
+        <CardDescription>{spans.length} steps · {fmtMs(total)} wall clock · {fmtUsd(totalCost)}</CardDescription>
+      </CardHeader>
+      <CardContent className="overflow-x-auto">
+        <div className="min-w-[640px] text-sm">
+          <div className="grid grid-cols-[minmax(180px,1.4fr)_minmax(200px,2fr)_80px_110px_88px] gap-3 border-b pb-2 text-xs font-medium text-muted-foreground">
+            <span>Step</span><span>Timeline</span><span className="text-right">Latency</span>
+            <span className="text-right">Tokens in / out</span><span className="text-right">Cost</span>
+          </div>
           {rows.map(({ span: s, depth }) => {
             const offset = new Date(s.startedAt).getTime() - t0;
-            const tps = s.completionTokens > 0 && s.latencyMs > 0
-              ? (s.completionTokens / (s.latencyMs / 1000)).toFixed(1) : "—";
+            const tps = s.completionTokens > 0 && s.latencyMs > 0 ? s.completionTokens / (s.latencyMs / 1000) : null;
+            const error = s.status === "error";
             return (
-              <tr key={s.id} className="border-b last:border-0">
-                <td className="py-2 font-medium" style={{ paddingLeft: `${depth * 1.25}rem` }}>
-                  {depth > 0 && <span className="mr-1 text-gray-400">└</span>}
-                  {s.name}
-                  {s.kind && <span className="ml-2 text-xs font-normal text-gray-400">{s.kind}</span>}
-                  {s.status === "error" && <span className="ml-2 rounded bg-red-100 px-1 text-xs text-red-700">error</span>}
-                </td>
-                <td className="text-gray-500">{s.model ?? "—"}</td>
-                <td>
-                  <div className="relative h-3 rounded bg-gray-100">
-                    <div
-                      className="absolute h-3 rounded bg-blue-500"
-                      style={{
-                        left: `${(offset / total) * 100}%`,
-                        width: `${Math.max((s.latencyMs / total) * 100, 1)}%`,
-                      }}
-                    />
+              <div key={s.id} className="grid grid-cols-[minmax(180px,1.4fr)_minmax(200px,2fr)_80px_110px_88px] items-center gap-3 border-b py-2 last:border-0">
+                <div className="min-w-0" style={{ paddingLeft: `${depth * 1.1}rem` }}>
+                  <div className="flex items-center gap-1.5">
+                    {depth > 0 && <CornerDownRight className="size-3.5 shrink-0 text-muted-foreground" />}
+                    <span className="truncate font-medium">{s.name}</span>
+                    {s.kind && <Badge variant="outline" className="h-4 px-1.5 text-[10px]">{s.kind}</Badge>}
+                    {error && <Badge variant="destructive" className="h-4 px-1.5 text-[10px]">error</Badge>}
                   </div>
-                </td>
-                <td>{s.latencyMs}ms</td>
-                <td>{s.promptTokens}{isEstimated(s) ? "*" : ""} / {s.completionTokens}</td>
-                <td>{tps}</td>
-                <td>${Number(s.costUsd).toFixed(8)}</td>
-              </tr>
+                  {s.model && <div className="truncate pl-0.5 font-mono text-[11px] text-muted-foreground">{s.model}</div>}
+                </div>
+                <div className="relative h-2.5 rounded-full bg-muted">
+                  <div
+                    className={cn("absolute h-2.5 rounded-full", error ? "bg-destructive" : KIND_BAR[s.kind ?? ""] ?? "bg-primary")}
+                    style={{ left: `${(offset / total) * 100}%`, width: `${Math.max((s.latencyMs / total) * 100, 1.5)}%` }}
+                    title={`${fmtMs(offset)} → ${fmtMs(offset + s.latencyMs)}`}
+                  />
+                </div>
+                <span className="text-right tabular-nums">{fmtMs(s.latencyMs)}</span>
+                <span className="text-right tabular-nums text-muted-foreground">
+                  {s.promptTokens}{isEstimated(s) ? "*" : ""} / {s.completionTokens}
+                  {tps !== null && <span className="block text-[11px]">{tps.toFixed(1)} tok/s</span>}
+                </span>
+                <span className="text-right tabular-nums">{fmtUsd(Number(s.costUsd))}</span>
+              </div>
             );
           })}
-        </tbody>
-      </table>
-      {spans.some(isEstimated) && (
-        <p className="mt-2 text-xs text-gray-400">
-          * estimated (chars/4): the embedding API reports no token usage.
-        </p>
-      )}
+        </div>
+        {spans.some(isEstimated) && (
+          <p className="mt-3 text-xs text-muted-foreground">* estimated (chars / 4): the embedding API reports no token usage.</p>
+        )}
+      </CardContent>
     </Card>
   );
 }
@@ -108,19 +120,25 @@ export function CitationsCard({ metadata }: { metadata: unknown }) {
   const citations = (metadata as { citations?: Citation[] } | null)?.citations;
   if (!citations) return null;
   return (
-    <Card title="Citations">
-      {citations.length === 0 ? (
-        <p className="text-sm text-gray-500">The answer cites no passages.</p>
-      ) : (
-        <ul className="space-y-1 text-sm">
-          {citations.map((c) => (
-            <li key={c.n}>
-              <span className="font-mono">[{c.n}]</span> {c.documentName} · chunk {c.idx} ·
-              <span className="text-gray-500"> similarity {c.score.toFixed(3)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+    <Card>
+      <CardHeader><CardTitle>Citations</CardTitle><CardDescription>Passages the answer cites</CardDescription></CardHeader>
+      <CardContent>
+        {citations.length === 0 ? (
+          <p className="text-sm text-muted-foreground">The answer cites no passages.</p>
+        ) : (
+          <ul className="space-y-2 text-sm">
+            {citations.map((c) => (
+              <li key={c.n} className="flex items-center gap-2">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted font-mono text-xs">{c.n}</span>
+                <FileText className="size-4 text-muted-foreground" />
+                <span className="truncate">{c.documentName}</span>
+                <span className="text-muted-foreground">chunk {c.idx}</span>
+                <span className="ml-auto tabular-nums text-xs text-muted-foreground">similarity {c.score.toFixed(3)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
     </Card>
   );
 }

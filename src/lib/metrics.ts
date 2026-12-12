@@ -23,8 +23,9 @@ export type EvalSummary = {
   errored: number;
   passRate: number | null;
   avgScore: number | null;
-  /** Recorded judge-call cost (llm_judge only; null-cost runs count as 0). */
+  /** Recorded judge-call cost (llm_judge only), and how many runs carry a recorded cost. */
   costUsd: number;
+  costedRuns: number;
   avgLatencyMs: number | null;
 };
 
@@ -85,6 +86,7 @@ export async function evalSummary(projectId: string, days = 14, until: Date = no
                  / count(*) filter (where er.status = 'done')) end     as "passRate",
       avg(er.score)::float8                                            as "avgScore",
       coalesce(sum(er."costUsd"), 0)::float8                           as "costUsd",
+      count(er."costUsd")::int                                         as "costedRuns",
       avg(er."latencyMs")::float8                                      as "avgLatencyMs"
     from "EvalRun" er
     join "Evaluator" e on e.id = er."evaluatorId"
