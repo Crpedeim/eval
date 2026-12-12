@@ -12,6 +12,10 @@ import type { RetrievalMode } from "./rag/retrieve";
 import { RAG_TRACE_NAME } from "./rag/pipeline";
 import { FAITHFULNESS_RUBRIC, RELEVANCE_RUBRIC } from "./rag/judges";
 import { generateApiKey } from "./api-key";
+import {
+  projectCards, projectOverview, projectTraces, traceDetail, evaluationsOverview, ragOverview, ragEvalRunReport,
+  type TraceFilters,
+} from "./project-data";
 
 export class UnauthorizedError extends Error {}
 export class ForbiddenError extends Error {}
@@ -37,6 +41,47 @@ export class TenantScope {
       where: { orgId: { in: this.orgIds } },
       orderBy: { createdAt: "desc" },
     });
+  }
+
+  // ---- read models for the pages (src/lib/project-data.ts), behind the tenancy gate --------
+
+  async projectCards() {
+    return projectCards(await this.projects());
+  }
+
+  async overview(projectId: string, days: number) {
+    await this.assertProject(projectId);
+    return projectOverview(projectId, { days });
+  }
+
+  async tracesPage(projectId: string, filters: TraceFilters) {
+    await this.assertProject(projectId);
+    return projectTraces(projectId, filters);
+  }
+
+  /** A trace, only if it belongs to this project (and the project to this user). */
+  async traceInProject(projectId: string, traceId: string) {
+    await this.assertProject(projectId);
+    const t = await traceDetail(projectId, traceId);
+    if (!t) throw new ForbiddenError(`trace ${traceId} not in project ${projectId}`);
+    return t;
+  }
+
+  async evaluations(projectId: string, days: number) {
+    await this.assertProject(projectId);
+    return evaluationsOverview(projectId, { days });
+  }
+
+  async rag(projectId: string, days: number) {
+    await this.assertProject(projectId);
+    return ragOverview(projectId, { days });
+  }
+
+  async ragRun(projectId: string, runId: string) {
+    await this.assertProject(projectId);
+    const r = await ragEvalRunReport(projectId, runId);
+    if (!r) throw new ForbiddenError(`rag eval run ${runId} not in project ${projectId}`);
+    return r;
   }
 
   /**
