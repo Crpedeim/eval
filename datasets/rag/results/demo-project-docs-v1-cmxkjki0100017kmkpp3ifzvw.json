@@ -1,0 +1,1444 @@
+{
+  "label": "demo",
+  "answersSettledSeconds": 199.91,
+  "wallSeconds": 549.686,
+  "run": {
+    "id": "cmxkjki0100017kmkpp3ifzvw",
+    "dataset": "project-docs-v1",
+    "k": 5,
+    "createdAt": "2026-12-12T15:00:19.873Z",
+    "config": {
+      "via": "seed-demo",
+      "judge": "gemini-3.8-flash",
+      "embedder": "gemini-embedding-001",
+      "generator": "gemini-3.8-flash",
+      "retrieval": "vector",
+      "thinkingLevel": null,
+      "thinkingBudget": null
+    }
+  },
+  "items": {
+    "total": 34,
+    "done": 34,
+    "failed": 0,
+    "pending": 0
+  },
+  "retrieval": {
+    "recallAtK": 1,
+    "mrr": 0.9264705882352942,
+    "hitRate": 1
+  },
+  "judges": [
+    {
+      "evaluator": "output-not-empty",
+      "judged": 34,
+      "errored": 0,
+      "pending": 0,
+      "meanScore": 1,
+      "passRate": 1,
+      "costUsd": 0,
+      "costed": 0
+    },
+    {
+      "evaluator": "rag-answer-relevance",
+      "judged": 34,
+      "errored": 0,
+      "pending": 0,
+      "meanScore": 1,
+      "passRate": 1,
+      "costUsd": 0.05953200000000002,
+      "costed": 34
+    },
+    {
+      "evaluator": "rag-faithfulness",
+      "judged": 34,
+      "errored": 0,
+      "pending": 0,
+      "meanScore": 1,
+      "passRate": 1,
+      "costUsd": 0.063321,
+      "costed": 34
+    },
+    {
+      "evaluator": "under-2000-chars",
+      "judged": 34,
+      "errored": 0,
+      "pending": 0,
+      "meanScore": 1,
+      "passRate": 1,
+      "costUsd": 0,
+      "costed": 0
+    }
+  ],
+  "citations": {
+    "answersWithCitation": 34,
+    "citationRate": 1,
+    "citationPrecision": 0.8536585365853658,
+    "idk": 0
+  },
+  "latency": {
+    "request": {
+      "p50Ms": 1858.5,
+      "p95Ms": 2418.25,
+      "meanMs": 1865.5294117647059
+    },
+    "retrieve": {
+      "p50Ms": 192,
+      "p95Ms": 281.89999999999986,
+      "meanMs": 200.58823529411765
+    },
+    "generate": {
+      "p50Ms": 1647,
+      "p95Ms": 2220.7,
+      "meanMs": 1664.8235294117646
+    }
+  },
+  "tokens": {
+    "meanPrompt": 1034.2058823529412,
+    "meanOutput": 43.23529411764706,
+    "tokensPerSecMedian": 23.01415369625682,
+    "tokensPerSecMean": 26.160366845068438,
+    "tokensPerSecAggregate": 25.96989612041552
+  },
+  "cost": {
+    "meanPerRequestUsd": 0.0009403529411764706,
+    "totalUsd": 0.031970700000000005,
+    "meanPerRequestFromSpansUsd": 0.000940314705882353,
+    "judgeCalls": 68,
+    "judgeTotalUsd": 0.12285300000000003,
+    "judgePromptTokens": 86764,
+    "judgeOutputTokens": 15408,
+    "meanJudgePerAnswerUsd": 0.0036133235294117656,
+    "meanPerEvalAnswerUsd": 0.004553638235294119,
+    "totalWithJudgesUsd": 0.15482370000000004
+  },
+  "rows": [
+    {
+      "id": "cmxkjki7d000k7kmk6iyregpv",
+      "questionId": "c01",
+      "question": "Which source file classifies thrown errors as transient or permanent?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnzte003i01s6ivlauk5c",
+      "answer": "The source file `src/lib/errors.ts` classifies thrown errors as transient or permanent [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1525,
+      "costUsd": 0.000649,
+      "judgeCostUsd": 0.0026362499999999997,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000l7kmk4no5074i",
+      "questionId": "c02",
+      "question": "What connection pool size and transaction timeouts does the Prisma client use?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjofe6005201s654me6edh",
+      "answer": "The Prisma client uses a pool size of 5 connections [1]. It has a transaction `maxWait` of 20 seconds and a transaction `timeout` of 30 seconds [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 2467,
+      "costUsd": 0.000915,
+      "judgeCostUsd": 0.0036495,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000m7kmk8o49urx7",
+      "questionId": "c03",
+      "question": "What is the format of a generated API key?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjomve005u01s6c452zylk",
+      "answer": "A generated API key is formatted as `evp_live_` followed by 24 random bytes encoded in base64url [1]. Only a SHA-256 hash of the key with a short non-secret prefix is stored [1][2].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1991,
+      "costUsd": 0.000763,
+      "judgeCostUsd": 0.00382275,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000n7kmke8b053lo",
+      "questionId": "c04",
+      "question": "Which file contains the Recharts chart components?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjngzu001d01s6jepak19u",
+      "answer": "The Recharts chart components are contained in `src/components/charts.tsx` [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1295,
+      "costUsd": 0.000483,
+      "judgeCostUsd": 0.00212925,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000o7kmkqc4nbw8x",
+      "questionId": "c05",
+      "question": "Which route file serves the session-authenticated project metrics JSON?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjokyz005n01s6t8onvdd3",
+      "answer": "The route file that serves the session-authenticated project metrics JSON is `src/app/projects/[projectId]/metrics/route.ts` [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 2211,
+      "costUsd": 0.000544,
+      "judgeCostUsd": 0.00319725,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000p7kmk9gvcpjs4",
+      "questionId": "c06",
+      "question": "Which file contains the RFC 4180 CSV parser?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjna4u000l01s6yqimce6h",
+      "answer": "The RFC 4180 CSV parser is contained in `src/lib/rag/chunking.ts` [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 2020,
+      "costUsd": 0.00051,
+      "judgeCostUsd": 0.0026977499999999996,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000q7kmkxcfppk3z",
+      "questionId": "c07",
+      "question": "How does the RAG query API map upstream model errors to HTTP status codes?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjoqcl006801s6rz11i6x8",
+      "answer": "The RAG query API maps transient upstream model errors to a 503 status code [1]. Non-transient errors map to a 502 status code [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1895,
+      "costUsd": 0.001128,
+      "judgeCostUsd": 0.004341,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000r7kmkz9g2r5ys",
+      "questionId": "c08",
+      "question": "How does API key authentication update lastUsedAt?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjoiwh005g01s6vq1o4els",
+      "answer": "API key authentication updates `lastUsedAt` without awaiting the operation [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1673,
+      "costUsd": 0.000545,
+      "judgeCostUsd": 0.0025665,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000s7kmk5b75qmk7",
+      "questionId": "p01",
+      "question": "What chunk window size and overlap does the RAG pipeline use?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnwq8003401s6qeytxben",
+      "answer": "The RAG pipeline uses a character-based chunking method with a 1200 character window and a 150 character overlap [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1535,
+      "costUsd": 0.001104,
+      "judgeCostUsd": 0.0038280000000000002,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000t7kmkrp35iqz6",
+      "questionId": "p02",
+      "question": "Why can the embeddings be truncated to 768 dimensions?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjny42003b01s67ero2cmn",
+      "answer": "The embeddings can be truncated to 768 dimensions because the model (`gemini-embedding-001`) was trained with Matryoshka representation learning [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1319,
+      "costUsd": 0.001017,
+      "judgeCostUsd": 0.00382125,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000u7kmk4pyhjy6m",
+      "questionId": "p03",
+      "question": "Which embedding task types are used for documents and for questions?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnok6002501s69bdrb4nz",
+      "answer": "Documents are embedded using the `RETRIEVAL_DOCUMENT` task type, while questions are embedded using the `RETRIEVAL_QUERY` task type [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 2087,
+      "costUsd": 0.000969,
+      "judgeCostUsd": 0.00329175,
+      "judges": {
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000v7kmkofmvhxa0",
+      "questionId": "p04",
+      "question": "What kind of index serves the vector similarity search?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnkmh001r01s6rpvuwml1",
+      "answer": "The vector similarity search is served by an HNSW index using `vector_cosine_ops` on a `vector(768)` column [2].",
+      "recallAtK": 1,
+      "reciprocalRank": 0.5,
+      "relevantRanks": [
+        2
+      ],
+      "latencyMs": 1641,
+      "costUsd": 0.000963,
+      "judgeCostUsd": 0.00361725,
+      "judges": {
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000w7kmkqsz7k1pg",
+      "questionId": "p05",
+      "question": "In the RAG evaluation, when does a retrieved chunk count as relevant?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjos6n006f01s66tcba2jz",
+      "answer": "A retrieved chunk counts as relevant when it contains an evidence span after normalisation [1]. Normalisation includes converting to lowercase, removing markdown markers, and collapsing whitespace [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1903,
+      "costUsd": 0.000957,
+      "judgeCostUsd": 0.003411,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000x7kmkl1rw5558",
+      "questionId": "p06",
+      "question": "Why does the tokens per second figure include time to first token?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjo5f1004301s640kmxtja",
+      "answer": "The tokens per second figure includes time to first token because generation is not streamed [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1454,
+      "costUsd": 0.000715,
+      "judgeCostUsd": 0.003171,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000y7kmkfl37cnll",
+      "questionId": "p07",
+      "question": "How are the faithfulness and answer relevance judges restricted to RAG traces?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnq18002c01s6kcqejrmv",
+      "answer": "The faithfulness and answer relevance evaluators are scoped with `traceName = rag.answer`, restricting them to run only on RAG traces [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1432,
+      "costUsd": 0.001017,
+      "judgeCostUsd": 0.003837,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000z7kmkln9okfue",
+      "questionId": "p08",
+      "question": "What should the model reply when the retrieved passages do not contain the answer?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnrnf002j01s6js9ahpp8",
+      "answer": "When the retrieved passages lack the answer, the model is instructed to reply: \"I don't know based on the provided documents.\" [1]",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1606,
+      "costUsd": 0.001109,
+      "judgeCostUsd": 0.00378375,
+      "judges": {
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d00027kmk5m45btum",
+      "questionId": "r01",
+      "question": "Why does the platform run as two services on Railway rather than on a serverless platform?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjo1l7003p01s6bnr99zsa",
+      "answer": "The platform runs on Railway as two services because it is split between a web service that answers HTTP requests and a worker that is a long-lived process polling a queue with no HTTP surface [1]. While a serverless platform can host the web service, it cannot host the long-lived worker process [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1807,
+      "costUsd": 0.001139,
+      "judgeCostUsd": 0.0037470000000000003,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d00037kmkssxl32m0",
+      "questionId": "r02",
+      "question": "What does a forced failure mid-transaction leave behind in the Trace, EvalRun and pgboss.job tables?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjndoc000z01s6qei506ox",
+      "answer": "A forced failure mid-transaction leaves zero rows in `Trace`, zero rows in `EvalRun`, and zero rows in `pgboss.job` [1]. Because all three commit or roll back together within the application's transaction, nothing is left behind [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1855,
+      "costUsd": 0.001285,
+      "judgeCostUsd": 0.0044535,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d00047kmkr1z7nu0w",
+      "questionId": "r03",
+      "question": "Why is an EvalRun in the running state still claimable by the worker?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjn6h6000701s62ktwgy05",
+      "answer": "An `EvalRun` in the `running` state is deliberately claimable so that if a worker dies mid-job, the row does not remain stranded [1]. Excluding the `running` state would deadlock that evaluation forever [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 2392,
+      "costUsd": 0.00109,
+      "judgeCostUsd": 0.00371475,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d00057kmk6qusfpkh",
+      "questionId": "r04",
+      "question": "What happens when duplicate jobs are sent for an EvalRun that is already settled?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnbvb000s01s688chi4oo",
+      "answer": "When duplicate jobs are sent for an already settled `EvalRun`, the conditional update matches zero rows because the status is already in a terminal state (`done` or `failed`) [1]. The redelivered job acts as a no-op, produces `skip (already settled)`, and returns cleanly without an error or a duplicate write [1]. It leaves exactly one row in the database, with `attempts` unchanged [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1765,
+      "costUsd": 0.001259,
+      "judgeCostUsd": 0.00424425,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d00067kmkoy0e7d59",
+      "questionId": "r05",
+      "question": "How are errors of an unknown kind classified, and why that choice?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjn48u000001s61p22ru5j",
+      "answer": "Unknown errors default to being classified as permanent [1][2]. This choice was made because the costs are asymmetric: mistakenly retrying causes a storm against an already broken system, whereas mistakenly failing only requires one evaluation to be re-run manually [2].",
+      "recallAtK": 1,
+      "reciprocalRank": 0.5,
+      "relevantRanks": [
+        2
+      ],
+      "latencyMs": 2154,
+      "costUsd": 0.000983,
+      "judgeCostUsd": 0.0036585,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d00077kmk9d2usgmd",
+      "questionId": "r06",
+      "question": "What backoff strategy and delay settings do retries use?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjo3xj003w01s6o8f2c4ub",
+      "answer": "Retries use an exponential backoff strategy with equal jitter [1]. The delay settings use a `retryDelay` of 2 seconds, which is capped at 60 seconds [1][3]. Jobs are also configured with a `retryLimit` of 3 [3].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 2561,
+      "costUsd": 0.001162,
+      "judgeCostUsd": 0.004391249999999999,
+      "judges": {
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d00087kmkt9thgeny",
+      "questionId": "r07",
+      "question": "Why does the worker process jobs with batchSize 1?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjn874000e01s6622x6z2i",
+      "answer": "The worker uses a `batchSize` of 1 because pg-boss treats an entire batch as a single unit of work [1]. If one job in a multi-job batch fails, all jobs in that batch are marked as failed and retried, which causes healthy evaluations to incorrectly consume their retry budget for another job's error [1]. Using `batchSize: 1` trades throughput to ensure failure isolation and correct failure attribution [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1734,
+      "costUsd": 0.001134,
+      "judgeCostUsd": 0.00397425,
+      "judges": {
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d00097kmkeeeu5ri3",
+      "questionId": "r08",
+      "question": "How are API keys stored, and why is a fast hash acceptable instead of bcrypt?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnfmb001601s6a6pq3eh3",
+      "answer": "API keys are stored as SHA-256 hashes accompanied by a short, non-secret prefix for lookup [1][2]. A fast hash is acceptable instead of bcrypt because the keys consist of 24 random bytes, meaning the high-entropy threat model that necessitates slow hashing for passwords does not apply [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 2037,
+      "costUsd": 0.000962,
+      "judgeCostUsd": 0.003922500000000001,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000a7kmkazls4q0j",
+      "questionId": "r09",
+      "question": "What status code does a cross-tenant request receive, and why not 403?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjooiq006101s6jq36py4t",
+      "answer": "A cross-tenant request receives a 404 status code instead of a 403 [1][2]. It does not return a 403 because a 403 confirms that the resource exists, which is itself considered a leak [1][2].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1,
+        2
+      ],
+      "latencyMs": 1636,
+      "costUsd": 0.001042,
+      "judgeCostUsd": 0.0038684999999999995,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000b7kmkceqg7hvv",
+      "questionId": "r10",
+      "question": "Why does the judge prompt ask for reasoning before the score?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjobdk004o01s6r4ml6ae4",
+      "answer": "The judge prompt asks for reasoning before the score based on the G-Eval finding that models score better after reasoning than when emitting a number cold [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1932,
+      "costUsd": 0.000914,
+      "judgeCostUsd": 0.0037454999999999997,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000c7kmkjr1y0pb8",
+      "questionId": "r11",
+      "question": "How does the judge rubric mitigate verbosity bias?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjniz3001k01s6f91dbuxl",
+      "answer": "The rubric explicitly instructs the judge to ignore output length [1]. This serves as a direct mitigation for the verbosity bias documented in the MT-Bench paper [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1862,
+      "costUsd": 0.000943,
+      "judgeCostUsd": 0.0033675,
+      "judges": {
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000d7kmknzt08oah",
+      "questionId": "r12",
+      "question": "What actually caused the 15-second transactions in development?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnthk002q01s6kxl2phvb",
+      "answer": "The issue was caused by roughly 300ms of round-trip latency between the developer's location and the database region, multiplied across approximately 20 sequential statements inside a single transaction [1]. The transaction serialized these statements and held a database connection for the full duration, causing subsequent requests to time out while waiting to acquire a connection [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1822,
+      "costUsd": 0.001103,
+      "judgeCostUsd": 0.0041325,
+      "judges": {
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000e7kmkxjgl452w",
+      "questionId": "r13",
+      "question": "How many connections did pg_stat_activity show when connection exhaustion was suspected?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjod4g004v01s69xjzs82o",
+      "answer": "`pg_stat_activity` showed 8 total connections against a much higher limit [2].",
+      "recallAtK": 1,
+      "reciprocalRank": 0.5,
+      "relevantRanks": [
+        2
+      ],
+      "latencyMs": 1794,
+      "costUsd": 0.000741,
+      "judgeCostUsd": 0.0030525,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000f7kmkk2hea3nk",
+      "questionId": "r14",
+      "question": "Why are there separate pooled and direct database URLs?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnmkr001y01s6d7k96k9l",
+      "answer": "There are separate pooled and direct database URLs because connection poolers do not support the prepared statements that Prisma's migration engine and pg-boss's schema setup rely on [1]. Consequently, the pooled connection (`DATABASE_URL`) is used for the application runtime, while the direct connection (`DIRECT_URL`) is used for migrations and pg-boss schema setup [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 2040,
+      "costUsd": 0.001029,
+      "judgeCostUsd": 0.0036727500000000002,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000g7kmkn7zi5bhf",
+      "questionId": "r15",
+      "question": "What HTTP status does POST /api/v1/traces return on success?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjoh8v005901s6aszkmiqh",
+      "answer": "On success, `POST /api/v1/traces` returns **202 Accepted** [1][2].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 1928,
+      "costUsd": 0.000931,
+      "judgeCostUsd": 0.00350475,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000h7kmk26xwm49l",
+      "questionId": "r16",
+      "question": "Why are sessions JWT-based, and what is the downside?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjnv6f002x01s6az4iye4m",
+      "answer": "JWT sessions were chosen because Prisma cannot run in Next.js's edge runtime, which would be required for a database-backed session strategy [2]. The downside is that there is no instant revocation [2].",
+      "recallAtK": 1,
+      "reciprocalRank": 0.5,
+      "relevantRanks": [
+        2
+      ],
+      "latencyMs": 1717,
+      "costUsd": 0.000997,
+      "judgeCostUsd": 0.00366375,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000i7kmk845pq2p0",
+      "questionId": "r17",
+      "question": "What is the first item on the list of things the author would add next?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjo7fg004a01s65g8kd5wy",
+      "answer": "The first item on the list is a \"Judge calibration harness\" [1]. It involves human labels on a sample, Cohen's kappa against the judge, and agreement tracked over time to answer whether the judge is any good [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 1,
+      "relevantRanks": [
+        1
+      ],
+      "latencyMs": 2114,
+      "costUsd": 0.001071,
+      "judgeCostUsd": 0.004063499999999999,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "cmxkjki7d000j7kmkx4i8y62v",
+      "questionId": "r18",
+      "question": "Which rules does the deterministic assertion evaluator support?",
+      "status": "done",
+      "error": null,
+      "traceId": "cmxkjo9im004h01s6dgap3be4",
+      "answer": "The deterministic assertion evaluator supports the following rules: `non_empty`, `json_valid`, `contains`, `regex`, and `max_length` [1][2]. Each check returns a score of 1 or 0 [1].",
+      "recallAtK": 1,
+      "reciprocalRank": 0.5,
+      "relevantRanks": [
+        2
+      ],
+      "latencyMs": 2224,
+      "costUsd": 0.000799,
+      "judgeCostUsd": 0.0038745000000000003,
+      "judges": {
+        "output-not-empty": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-faithfulness": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "under-2000-chars": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        },
+        "rag-answer-relevance": {
+          "status": "done",
+          "score": 1,
+          "passed": true
+        }
+      }
+    }
+  ]
+}

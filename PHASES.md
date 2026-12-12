@@ -308,3 +308,72 @@ never reads `DATABASE_URL` / `DIRECT_URL` (no `dotenv` import). Verified: with p
 - Neon: production (migrated), the user's pre-migration backup branch, and the `bench`
   branch with the HotpotQA project (safe to delete once the reports are no longer needed).
 - Railway: both services offline, worker auto-deploy off.
+
+---
+
+# UI overhaul (2026-12-12)
+
+Goal: make the project read as a full-stack piece with a strong front end, keep the same
+live URL, let a recruiter see everything without signing in, and make sign-in one click.
+
+Done (branch `claude/ui-overhaul`, one commit per step):
+1. **One-click sign-in.** `/login` is a route handler: `signIn("github")` sets the OAuth
+   state/PKCE cookies and redirects straight to GitHub; `callbackUrl` is limited to same-origin
+   paths; Auth.js errors go to a styled `/auth/error` (no redirect loop). Sign-out in a user menu.
+2. **Design system and shell.** shadcn/ui (Radix base, Nova preset), lucide, Tailwind 4 theme
+   tokens for light and dark (indigo accent, success/warning, coloured chart palette),
+   `next-themes`, a collapsible sidebar with a project switcher, skeletons, error boundary,
+   styled 404.
+3. **Read models.** `src/lib/project-data.ts` (plain-JSON page data), metrics windowed by
+   `until`, new queries (daily latency, per-evaluator trend and judge cost, recent failures,
+   per-project summaries). `TenantScope` keeps every auth check and delegates.
+4. **Pages.** Projects home (cards with sparklines, New project dialog, onboarding), overview
+   (KPI deltas, themed charts, evaluator health, recent failures), traces (URL filters, one
+   evaluation summary per row), trace (tabs, span tree, compact evaluation cards),
+   evaluations (per-evaluator cards, latest failures).
+5. **RAG pages.** Upload / ask / run-evaluation dialogs, run cards, an eval-run page with
+   grouped metrics and expandable question rows, API keys with a ready-to-run curl.
+6. **Public demo + landing.** `/demo` (read-only views of `DEMO_PROJECT_ID`, cached 5 min,
+   windows anchored to the newest trace), `scripts/seed-demo.ts`, and a new landing page with
+   "View live demo" and one-click sign-in.
+7. **Deploy** to the same `eval-web` service with `DEMO_PROJECT_ID` set.
+
+Bugs found while building it (all fixed):
+- The sidebar's content area lacked `min-w-0`, so a wide table made the whole page scroll
+  sideways.
+- `unstable_cache` keys did not include the demo project id: a request made before the id was
+  set cached "no demo" (404) for 5 minutes. Every cached demo read now takes the id as an argument.
+- A trace whose evaluations had not run said "0/3 evaluations passed"; it now says "pending".
+- "Judge cost $0" for runs judged before usage was recorded; now shown as unknown (—).
+- The shadcn CLI downgraded Recharts 3.10.1 → 3.8.0 and generated a `use-mobile` hook that
+  fails this repo's lint rule; Recharts restored (3.11.3), hook rewritten with
+  `useSyncExternalStore`.
+
+Checked:
+- `tsc`, `eslint` clean; `npm test` 68 pass / 0 fail against the bench branch (13 of them DB
+  integration tests, 5 new for the read models); `next build` 24 routes.
+- Locally on the bench branch, in the browser pane: every page in dark and light; at 375 px
+  wide, `/`, `/demo`, `/demo/traces`, `/demo/evaluations`, `/demo/rag` have no horizontal
+  scroll.
+- Live (revision `eval-web-00004`, same URL): `/`, `/demo`, `/demo/traces`,
+  `/demo/evaluations`, `/demo/rag` → 200; signed-out `/projects` → 307 to
+  `/login?callbackUrl=/projects`; `/login` → 307 straight to `github.com/login/oauth/authorize`
+  with the Cloud Run callback; a trace id from another project under `/demo/traces/…` renders the
+  not-found page with none of that trace's data (HTTP 200 rather than 404, because the loading
+  skeleton has already started streaming); no `method="post"` form and no server-action
+  reference on any demo page; `POST /api/v1/traces` unchanged (`202`, `costUsd 0.0108`,
+  `spans 5`) and wrong key → `401`.
+- Not checked by me: a full GitHub sign-in round trip in a browser (needs the owner's password).
+
+Demo data on production (project `cmxkj9ldn0001ismkq4zm46yl`, org `demo`):
+- 1,484 backfilled traces over 30 days with 3,181 assertion results computed by the real
+  assertion evaluator (no model calls);
+- 26 traces sent through `POST /api/v1/traces` with a temporary key (deleted afterwards),
+  including 8 multi-agent span trees; their 78 evaluator runs were settled by the Cloud Run
+  `eval-drain` job;
+- 3 documents → 55 chunks; 5 answers via `POST /api/v1/rag/query`;
+- RAG eval run `cmxkjki0100017kmkpp3ifzvw` (project-docs-v1, 34 questions, vector, k=5): 34/34
+  answered, recall@5 1.000, MRR 0.926, faithfulness 1.000 and relevance 1.000 (34 judged each),
+  request p50 / p95 1,859 / 2,418 ms, $0.000940 per answer, **$0.004554 per evaluated answer**
+  incl. 68 judge calls, $0.1548 for the run; answers settled 200 s and all judges 550 s after
+  start, all on the scheduled drain job.

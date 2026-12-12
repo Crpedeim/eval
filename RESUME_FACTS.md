@@ -393,3 +393,21 @@ The worker is the only thing that costs money while the site is idle.
 - Hybrid search lost on this benchmark; it was not tuned (e.g. weighted RRF) to avoid fitting
   the test set, so whether it helps on other corpora is untested.
 - Embedding tokens are still estimated (chars / 4).
+
+---
+
+## 7. 2026-12-12: front-end overhaul **[ran]**
+
+- **Stack added:** shadcn/ui (Radix), lucide, next-themes, shadcn's Recharts chart wrapper;
+  Tailwind 4 theme tokens for light and dark.
+- **Public read-only demo** at https://eval-web-827630707333.us-central1.run.app/demo (no
+  sign-in): overview, traces, multi-agent trace detail, evaluations, RAG and eval-run pages
+  for one seeded project; reads cached 5 min; no forms or write actions on demo pages.
+- **One-click GitHub sign-in:** `/login` returns a 307 straight to GitHub's authorize URL
+  (measured on the live site); `callbackUrl` limited to same-origin paths (unit-tested).
+- **Decluttered evaluation results:** one evaluation summary per trace row instead of a badge
+  per evaluator; trace page tabs with compact evaluation cards; eval-run questions expandable.
+- **Tests:** 68 pass (13 DB integration tests on the bench branch); `next build` 24 routes.
+- **Demo eval run on production** (project-docs-v1, 34 questions): recall@5 1.000, MRR 0.926,
+  judges 1.000, p50 1,859 ms, $0.004554 per evaluated answer including judges.
+- Same live URL as before; deployed as revision `eval-web-00004` of the existing service.

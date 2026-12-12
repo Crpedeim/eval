@@ -6,13 +6,14 @@ trace — deterministic assertions and LLM-as-judge — and the dashboard surfac
 percentiles, and quality trends per project.
 
 **Live:** https://eval-web-827630707333.us-central1.run.app (Google Cloud Run, us-central1;
-Neon Postgres). Sign in with GitHub, create a project, create an API key, and send traces as
-described in [docs/TRACING_API.md](docs/TRACING_API.md).
+Neon Postgres)
 
-**Dashboard overview**
----
-<img width="2552" height="1256" alt="Screenshot 2026-09-19 233320" src="https://github.com/user-attachments/assets/9f1c7b72-29dd-4fdc-9883-52b620cc8e19" />
+- **[Live demo](https://eval-web-827630707333.us-central1.run.app/demo)**: a public,
+  read-only project. No account needed.
+- **One-click sign-in** with GitHub, then create a project and an API key, and send traces
+  as described in [docs/TRACING_API.md](docs/TRACING_API.md).
 
+![Project overview in the live demo](public/screenshots/ui-overview.png)
 
 ---
 
@@ -79,8 +80,34 @@ rather than something enforced query by query.
 
 ### Stack
 
-TypeScript · Next.js 16 (App Router) · Postgres + pgvector · Prisma 7 · pg-boss · Auth.js ·
-Gemini · Recharts · Google Cloud Run (service + worker pool + job), Secret Manager, Neon
+TypeScript · Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · shadcn/ui (Radix) · lucide ·
+Recharts · Postgres + pgvector · Prisma 7 · pg-boss · Auth.js · Gemini · Google Cloud Run
+(service + job + Cloud Scheduler), Secret Manager, Neon
+
+### Front end
+
+- **App shell**: a collapsible sidebar (a sheet on phones), a project switcher, a user menu
+  with sign-out, and dark and light themes (`next-themes`, follows the OS, with a toggle). It
+  is built on shadcn/ui components and theme tokens defined once in `globals.css`.
+- **Server-first rendering**: pages are React Server Components that load a typed read model
+  (`src/lib/project-data.ts`) and render shared views (`src/components/views/*`). Filters,
+  ranges and pagination live in the URL. Client components are used only where they're
+  needed: charts, dialogs, menus, copy buttons.
+- **Dashboard**: KPI cards with the change vs the previous period and SVG sparklines;
+  themed area, bar and line charts (shadcn's Recharts wrapper); evaluator health; recent
+  failures.
+- **Evaluation results, decluttered**: each trace row shows one compact summary of its
+  evaluations (a dot per evaluator and "2/3", details in a tooltip). The trace page has
+  tabs (input/output, span tree, evaluation cards with a score bar against the threshold and
+  collapsible reasoning). RAG eval runs group their metrics, and their question rows expand
+  on demand.
+- **Public demo** at `/demo`: the same views, read-only, for one project set by
+  `DEMO_PROJECT_ID`. Reads are cached for 5 minutes, and it never renders a form or calls a
+  write action.
+- **One-click GitHub sign-in**: `/login` is a route handler that redirects straight to
+  GitHub and back to the page you came from (same-origin paths only).
+- Loading skeletons, error boundaries, empty states and onboarding; checked at 375 px
+  wide with no horizontal scroll.
 
 ---
 
@@ -269,6 +296,11 @@ npm run worker   # queue consumer
 
 The worker is a **separate long-lived process**. Without it, traces are ingested and jobs are
 queued but nothing evaluates them.
+
+The public demo needs a project with data: `npx tsx scripts/seed-demo.ts setup` (prints the id
+for `DEMO_PROJECT_ID`), then `backfill` (free), `live` and `rag` (both call Gemini; see the
+script's header). Tests that need a database run only against `TEST_DATABASE_URL` /
+`TEST_DIRECT_URL`, never `.env`'s database.
 
 Post a trace:
 
@@ -491,13 +523,15 @@ How each number was measured: [PHASES.md](PHASES.md), Phase 5.
 
 ## Screenshots
 
-<img width="2455" height="1061" alt="Screenshot 2026-09-19 233540" src="https://github.com/user-attachments/assets/44cc177e-5fea-4dd8-9c63-dbb9f4997b6e" />
+From the [live demo](https://eval-web-827630707333.us-central1.run.app/demo) (dark and light themes).
 
-----
-<img width="2477" height="1218" alt="Screenshot 2026-09-19 233553" src="https://github.com/user-attachments/assets/2329ed9b-a902-4d4e-9f04-05e68e327f68" />
+**Traces**: search, result and model filters; one evaluation summary per row
+![Traces list](public/screenshots/ui-traces.png)
 
+**A multi-agent trace**: span tree with per-span model, tokens, tokens/sec and cost
+![Multi-agent trace](public/screenshots/ui-trace.png)
 
-| | |
-|---|---|
-| ![Trace detail with judge reasoning](docs/trace-detail.png) | ![Dead-lettered evaluation](docs/dead-letter.png) |
-| A real LLM judge scoring a summary 1.00, reasoning that omitting crew names is appropriate for a concise summary | An evaluation after four attempts: retries exhausted, dead-lettered, settled as failed |
+**A RAG evaluation run** (150 HotpotQA questions): grouped metrics; a retrieval miss expanded to the answer, evidence and judge reasoning
+![RAG eval run](public/screenshots/ui-eval-run.png)
+
+Regenerate with `npx tsx scripts/screenshots.ts` (Microsoft Edge via playwright-core).
