@@ -15,6 +15,8 @@
 #            RAILWAY_WORKER_STOPPED=yes: two workers must never consume the same queues.
 #   status   print URLs, revisions and the OAuth callback to configure
 #
+# Optional env: DEMO_PROJECT_ID (web) enables the public read-only demo at /demo.
+#
 # Low-cost mode (not in the default list; see deploy/CLOUD_RUN.md, "Low-cost mode"):
 #   drain      Cloud Run job eval-drain: the worker in drain mode, processes the queues, exits
 #   schedule   Cloud Scheduler: run eval-drain every 15 min, and GET each KEEP_WARM_URLS
@@ -169,7 +171,7 @@ step_migrate() {
 step_web() {
   log "web service $WEB -> $WEB_URL"
   gcloud run deploy "$WEB" --image="$IMAGE" --region="$REGION" \
-    --set-env-vars="ROLE=web,AUTH_URL=$WEB_URL,AUTH_TRUST_HOST=true,JUDGE_MODEL=$JUDGE_MODEL${RAG_RETRIEVAL:+,RAG_RETRIEVAL=$RAG_RETRIEVAL}" \
+    --set-env-vars="ROLE=web,AUTH_URL=$WEB_URL,AUTH_TRUST_HOST=true,JUDGE_MODEL=$JUDGE_MODEL${RAG_RETRIEVAL:+,RAG_RETRIEVAL=$RAG_RETRIEVAL}${DEMO_PROJECT_ID:+,DEMO_PROJECT_ID=$DEMO_PROJECT_ID}" \
     --set-secrets="$(secrets_flag eval-database-url eval-direct-url eval-auth-secret eval-auth-github-id eval-auth-github-secret gemini)" \
     --allow-unauthenticated --min-instances=0 --max-instances="$WEB_MAX" \
     --cpu=1 --memory=1Gi --concurrency=40 --timeout=60 --cpu-boost
