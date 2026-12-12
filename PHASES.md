@@ -355,7 +355,7 @@ Checked:
 - Locally on the bench branch, in the browser pane: every page in dark and light; at 375 px
   wide, `/`, `/demo`, `/demo/traces`, `/demo/evaluations`, `/demo/rag` have no horizontal
   scroll.
-- Live (revision `eval-web-00004`, same URL): `/`, `/demo`, `/demo/traces`,
+- Live (revision `eval-web-00005`, same URL; `00004` before a run-card tweak): `/`, `/demo`, `/demo/traces`,
   `/demo/evaluations`, `/demo/rag` → 200; signed-out `/projects` → 307 to
   `/login?callbackUrl=/projects`; `/login` → 307 straight to `github.com/login/oauth/authorize`
   with the Cloud Run callback; a trace id from another project under `/demo/traces/…` renders the

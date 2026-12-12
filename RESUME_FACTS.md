@@ -410,4 +410,4 @@ The worker is the only thing that costs money while the site is idle.
 - **Tests:** 68 pass (13 DB integration tests on the bench branch); `next build` 24 routes.
 - **Demo eval run on production** (project-docs-v1, 34 questions): recall@5 1.000, MRR 0.926,
   judges 1.000, p50 1,859 ms, $0.004554 per evaluated answer including judges.
-- Same live URL as before; deployed as revision `eval-web-00004` of the existing service.
+- Same live URL as before; deployed as revision `eval-web-00005` of the existing service.
