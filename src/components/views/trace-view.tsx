@@ -113,7 +113,10 @@ export function TraceView({ t, ctx }: { t: TraceDetail; ctx: ViewContext }) {
         </div>
         {t.evals.length > 0 && (
           <Badge variant={states.some((s) => s === "fail") ? "destructive" : states.some((s) => s === "error") ? "warning" : passed === t.evals.length ? "success" : "secondary"} className="h-7 px-3 text-sm">
-            <ShieldCheck /> {passed}/{settled || t.evals.length} evaluations passed
+            <ShieldCheck />
+            {settled === 0
+              ? `${t.evals.length} evaluation${t.evals.length === 1 ? "" : "s"} pending`
+              : `${passed}/${settled} evaluations passed${settled < t.evals.length ? ` · ${t.evals.length - settled} pending` : ""}`}
           </Badge>
         )}
       </div>
