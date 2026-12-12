@@ -29,7 +29,7 @@ export function fmtMs(v: number | null | undefined) {
 
 export const fmtPct = (v: number | null | undefined, digits = 1) => (isNum(v) ? `${(v * 100).toFixed(digits)}%` : DASH);
 
-export const fmtScore = (v: number | null | undefined) => (isNum(v) ? v.toFixed(2) : DASH);
+export const fmtScore = (v: number | null | undefined, digits = 2) => (isNum(v) ? v.toFixed(digits) : DASH);
 
 /** "3m ago", "5h ago", "2d ago", then a date. */
 export function fmtAgo(iso: string | Date | null | undefined, now = Date.now()) {

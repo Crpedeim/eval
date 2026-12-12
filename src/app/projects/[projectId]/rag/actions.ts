@@ -8,6 +8,7 @@ import { classify } from "@/lib/errors";
 import { RagDataset } from "@/lib/rag/eval";
 import { bundledDataset } from "@/lib/rag/datasets";
 import { retrievalMode } from "@/lib/rag/retrieve";
+import { signInPath } from "@/lib/auth-redirect";
 
 const MAX_DATASET_BYTES = 1024 * 1024;
 const MAX_QUESTIONS = 500;
@@ -29,7 +30,7 @@ export async function uploadDocumentAction(projectId: string, formData: FormData
     revalidatePath(`/projects/${projectId}/rag`);
     target = back(projectId, { uploaded: doc.name });
   } catch (e) {
-    if (e instanceof UnauthorizedError) redirect("/login");
+    if (e instanceof UnauthorizedError) redirect(signInPath(`/projects/${projectId}/rag`));
     if (e instanceof ForbiddenError) redirect("/projects");
     if (e instanceof UploadError) target = back(projectId, { error: e.message });
     else throw e;
@@ -49,7 +50,7 @@ export async function askAction(projectId: string, formData: FormData) {
     const r = await scope.askRag(projectId, question, k);
     target = `/projects/${projectId}/traces/${r.traceId}`;
   } catch (e) {
-    if (e instanceof UnauthorizedError) redirect("/login");
+    if (e instanceof UnauthorizedError) redirect(signInPath(`/projects/${projectId}/rag`));
     if (e instanceof ForbiddenError) redirect("/projects");
     target = back(projectId, { error: `RAG request failed: ${classify(e).message}` });
   }
@@ -85,7 +86,7 @@ export async function runEvalAction(projectId: string, formData: FormData) {
     revalidatePath(`/projects/${projectId}/rag`);
     target = `/projects/${projectId}/rag/evals/${runId}`;
   } catch (e) {
-    if (e instanceof UnauthorizedError) redirect("/login");
+    if (e instanceof UnauthorizedError) redirect(signInPath(`/projects/${projectId}/rag`));
     if (e instanceof ForbiddenError) redirect("/projects");
     if (e instanceof DatasetError || e instanceof EvalInProgressError) target = back(projectId, { error: e.message });
     else target = back(projectId, { error: `could not start the eval run: ${classify(e).message}` });

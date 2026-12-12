@@ -1,15 +1,11 @@
 import { auth } from "@/auth";
 import { db } from "./db";
-import {
-  timeSeries, evalSummary, latencyStats, retryHealth, ragSpanStats, ragRequestStats,
-} from "./metrics";
+import { timeSeries, evalSummary, latencyStats, retryHealth } from "./metrics";
 import { getBoss } from "./queue";
 import { createDocumentAndEnqueue, type DocumentUpload } from "./rag/documents";
-import { answerQuestion } from "./rag/pipeline";
-import { ragEvalReport } from "./rag/report";
 import { createRagEvalRun, ragModelConfig, type RagDataset } from "./rag/eval";
 import type { RetrievalMode } from "./rag/retrieve";
-import { RAG_TRACE_NAME } from "./rag/pipeline";
+import { answerQuestion, RAG_TRACE_NAME } from "./rag/pipeline";
 import { FAITHFULNESS_RUBRIC, RELEVANCE_RUBRIC } from "./rag/judges";
 import { generateApiKey } from "./api-key";
 import {
@@ -127,34 +123,6 @@ export class TenantScope {
     return raw;
   }
 
-  async traces(projectId: string, take = 50) {
-    await this.assertProject(projectId);
-    return db.trace.findMany({
-      where: { projectId },
-      orderBy: { createdAt: "desc" },
-      take,
-      include: { evalRuns: { include: { evaluator: true } } },
-    });
-  }
-
-  async trace(traceId: string) {
-    const trace = await db.trace.findFirst({
-      where: { id: traceId, project: { orgId: { in: this.orgIds } } },
-      include: {
-        evalRuns: { include: { evaluator: true } },
-        project: true,
-        spans: { orderBy: { startedAt: "asc" } },
-      },
-    });
-    if (!trace) throw new ForbiddenError(`trace ${traceId} not accessible`);
-    return trace;
-  }
-
-  async evaluators(projectId: string) {
-    await this.assertProject(projectId);
-    return db.evaluator.findMany({ where: { projectId }, orderBy: { name: "asc" } });
-  }
-
   async metrics(projectId: string, days = 14) {
     await this.assertProject(projectId);   // ← the tenancy gate for all raw SQL
 
@@ -166,86 +134,6 @@ export class TenantScope {
     ]);
 
     return { series, evals, latency, retries };
-  }
-
-    async tracesFiltered(
-    projectId: string,
-    opts: { model?: string; status?: string; result?: "pass" | "fail"; page?: number; perPage?: number } = {}
-  ) {
-    await this.assertProject(projectId);
-
-    const perPage = Math.min(opts.perPage ?? 25, 100);
-    const page = Math.max(opts.page ?? 1, 1);
-
-    const where: Record<string, unknown> = { projectId };
-    if (opts.model) where.model = opts.model;
-    if (opts.status) where.status = opts.status;
-    if (opts.result) {
-      where.evalRuns = { some: { status: "done", passed: opts.result === "pass" } };
-    }
-
-    const [rows, total] = await Promise.all([
-      db.trace.findMany({
-        where,
-        orderBy: { createdAt: "desc" },
-        skip: (page - 1) * perPage,
-        take: perPage,
-        include: { evalRuns: { include: { evaluator: true } } },
-      }),
-      db.trace.count({ where }),
-    ]);
-
-    return { rows, total, page, perPage, pages: Math.ceil(total / perPage) };
-  }
-
-  async models(projectId: string) {
-    await this.assertProject(projectId);
-    const rows = await db.trace.findMany({
-      where: { projectId },
-      select: { model: true },
-      distinct: ["model"],
-    });
-    return rows.map((r) => r.model);
-  }
-
-  // ---- RAG ---------------------------------------------------------------
-
-  async documents(projectId: string) {
-    await this.assertProject(projectId);
-    return db.document.findMany({
-      where: { projectId },
-      orderBy: { createdAt: "desc" },
-      // never ship raw content/bytes to a page
-      select: {
-        id: true, name: true, kind: true, status: true, sizeBytes: true,
-        chunkCount: true, attempts: true, error: true, stats: true, createdAt: true,
-      },
-    });
-  }
-
-  async ragOverview(projectId: string, days = 14) {
-    await this.assertProject(projectId);   // tenancy gate for the raw SQL below
-    const [spans, requests, runs] = await Promise.all([
-      ragSpanStats(projectId, days),
-      ragRequestStats(projectId, days),
-      db.ragEvalRun.findMany({
-        where: { projectId },
-        orderBy: { createdAt: "desc" },
-        take: 10,
-        select: { id: true },
-      }),
-    ]);
-    const reports = await Promise.all(runs.map((r) => ragEvalReport(r.id)));
-    return { spans, requests, evalRuns: reports.filter((r) => r !== null) };
-  }
-
-  async ragEvalRun(runId: string) {
-    const run = await db.ragEvalRun.findFirst({
-      where: { id: runId, project: { orgId: { in: this.orgIds } } },
-      select: { id: true, projectId: true },
-    });
-    if (!run) throw new ForbiddenError(`rag eval run ${runId} not accessible`);
-    return { projectId: run.projectId, report: (await ragEvalReport(run.id))! };
   }
 
   async createDocument(projectId: string, upload: DocumentUpload) {
