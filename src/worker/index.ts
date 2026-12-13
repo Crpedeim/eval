@@ -4,7 +4,8 @@ import {
 } from "../lib/queue";
 import { db } from "../lib/db";
 import type { EvalJobData } from "../lib/enqueue-evals";
-import { getEvaluator } from "../lib/evaluators";
+import { evaluateTrace } from "../lib/evaluators/run";
+import { SkipEvaluation } from "../lib/evaluators/types";
 import { log } from "../lib/logger";
 import type { IngestJobData } from "../lib/rag/documents";
 import type { RagEvalJobData } from "../lib/rag/eval";
@@ -54,6 +55,14 @@ async function handleJob(data: EvalJobData) {
       ...(usage && { model: usage.model, tokens: usage.promptTokens + usage.completionTokens, costUsd: usage.costUsd }),
     });
   } catch (raw) {
+    if (raw instanceof SkipEvaluation) {
+      await db.evalRun.updateMany({
+        where: { traceId, evaluatorId, status: "running" },
+        data: { status: "skipped", score: null, passed: null, reasoning: raw.message, error: null },
+      });
+      log.info("eval.not_applicable", { traceId, evaluatorId, attempt, reason: raw.message });
+      return;
+    }
     const err = classify(raw);
     const durationMs = Date.now() - startedAt;
 
@@ -72,25 +81,9 @@ async function handleJob(data: EvalJobData) {
 }
 
 async function runEvaluator(traceId: string, evaluatorId: string) {
-  const trace = await db.trace.findUnique({ where: { id: traceId } });
-  if (!trace) throw new PermanentError(`trace ${traceId} not found`);
-
   const evaluator = await db.evaluator.findUnique({ where: { id: evaluatorId } });
   if (!evaluator) throw new PermanentError(`evaluator ${evaluatorId} not found`);
-
-  const impl = getEvaluator(evaluator.type);
-  if (!impl) throw new PermanentError(`no implementation for type ${evaluator.type}`);
-
-  const config = impl.configSchema.safeParse(evaluator.config);
-  if (!config.success) {
-    throw new PermanentError(`invalid config: ${config.error.message}`);
-  }
-
-  const result = await impl.run(
-    { input: trace.input, output: trace.output, model: trace.model, metadata: trace.metadata },
-    config.data as never
-  );
-
+  const result = await evaluateTrace(evaluator, traceId);
   return { result, evaluatorName: evaluator.name };
 }
 

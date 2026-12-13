@@ -84,7 +84,11 @@ export type TraceFilters = { q?: string; model?: string; result?: TraceResultFil
 
 const RESULT_WHERE: Record<TraceResultFilter, Prisma.TraceWhereInput> = {
   // every evaluation ran and passed
-  pass: { evalRuns: { some: {}, every: { status: "done", passed: true } } },
+  // every verdict passed (skipped runs have no verdict), and there is at least one verdict
+  pass: { AND: [
+    { evalRuns: { some: { status: "done" } } },
+    { evalRuns: { every: { OR: [{ status: "done", passed: true }, { status: "skipped" }] } } },
+  ] },
   fail: { evalRuns: { some: { status: "done", passed: false } } },
   error: { evalRuns: { some: { status: "failed" } } },
   pending: { evalRuns: { some: { status: { in: ["queued", "running"] } } } },
@@ -190,6 +194,7 @@ export async function evaluationsOverview(projectId: string, { days, until = new
         threshold: e.type === "llm_judge" ? cfg.threshold ?? 0.7 : null,
         rule: cfg.rule ?? null,
         rubric: cfg.rubric ?? null,
+        config: (e.config ?? {}) as Record<string, unknown>,
         stats: s ?? null,
         trend: trend.filter((p) => p.evaluator === e.name).map((p) => ({ bucket: p.bucket, passRate: p.settled ? p.passed / p.settled : null, settled: p.settled })),
       };

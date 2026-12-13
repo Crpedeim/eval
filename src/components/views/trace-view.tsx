@@ -40,6 +40,7 @@ const STATE_BADGE = {
   fail: { variant: "destructive", label: "fail" },
   error: { variant: "warning", label: "error" },
   pending: { variant: "secondary", label: "pending" },
+  skipped: { variant: "outline", label: "skipped" },
 } as const;
 
 function EvalCard({ e }: { e: TraceDetail["evals"][number] }) {
@@ -65,7 +66,7 @@ function EvalCard({ e }: { e: TraceDetail["evals"][number] }) {
             {e.threshold != null && <div className="text-[11px] text-muted-foreground">pass ≥ {e.threshold}</div>}
           </div>
         </div>
-        <ScoreBar score={e.score} threshold={e.threshold} state={state} />
+        {state !== "skipped" && <ScoreBar score={e.score} threshold={e.threshold} state={state} />}
         {text && (
           text.length > 220 ? (
             <details className="group text-sm">
@@ -96,6 +97,8 @@ export function TraceView({ t, ctx }: { t: TraceDetail; ctx: ViewContext }) {
   const states = t.evals.map(evalState);
   const passed = states.filter((s) => s === "pass").length;
   const settled = states.filter((s) => s === "pass" || s === "fail").length;
+  const pending = states.filter((s) => s === "pending").length;
+  const skipped = states.filter((s) => s === "skipped").length;
   const judgeCost = t.evals.reduce((a, e) => a + (e.costUsd ?? 0), 0);
   const hasCitations = Boolean((t.metadata as { citations?: unknown } | null)?.citations);
 
@@ -112,11 +115,11 @@ export function TraceView({ t, ctx }: { t: TraceDetail; ctx: ViewContext }) {
           </div>
         </div>
         {t.evals.length > 0 && (
-          <Badge variant={states.some((s) => s === "fail") ? "destructive" : states.some((s) => s === "error") ? "warning" : passed === t.evals.length ? "success" : "secondary"} className="h-7 px-3 text-sm">
+          <Badge variant={states.some((s) => s === "fail") ? "destructive" : states.some((s) => s === "error") ? "warning" : settled > 0 && passed === settled && pending === 0 ? "success" : "secondary"} className="h-7 px-3 text-sm">
             <ShieldCheck />
-            {settled === 0
-              ? `${t.evals.length} evaluation${t.evals.length === 1 ? "" : "s"} pending`
-              : `${passed}/${settled} evaluations passed${settled < t.evals.length ? ` · ${t.evals.length - settled} pending` : ""}`}
+            {settled === 0 && pending > 0
+              ? `${pending} evaluation${pending === 1 ? "" : "s"} pending`
+              : `${passed}/${settled} evaluations passed${pending ? ` · ${pending} pending` : ""}${skipped ? ` · ${skipped} skipped` : ""}`}
           </Badge>
         )}
       </div>

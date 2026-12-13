@@ -2,6 +2,8 @@ export type JudgeRequest = {
   system: string;
   prompt: string;
   schema: Record<string, unknown>;  // JSON schema for the structured response
+  /** Model for this call; defaults to the provider's model. */
+  model?: string;
 };
 
 /** Token usage reported by the model API for one call. */
@@ -14,6 +16,8 @@ export type Usage = {
 };
 
 export type JudgeResult = {
+  /** The model that answered (the request's, or the provider's default). */
+  model: string;
   /** Parsed JSON matching the request schema. */
   data: unknown;
   usage: Usage;

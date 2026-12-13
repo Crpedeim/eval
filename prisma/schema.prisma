@@ -90,6 +90,7 @@ model Project {
   documents  Document[]
   chunks     Chunk[]
   ragEvals   RagEvalRun[]
+  judgeUsage JudgeUsage[]
 
   @@index([orgId])
 }
@@ -151,11 +152,24 @@ model Evaluator {
   @@index([projectId])
 }
 
-enum EvalStatus { 
-  queued 
-  running 
-  done 
-  failed 
+/// LLM-judge calls per project per UTC day, for the daily limit (JUDGE_DAILY_LIMIT).
+model JudgeUsage {
+  projectId String
+  day       DateTime @db.Date
+  calls     Int      @default(0)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, day])
+}
+
+enum EvalStatus {
+  queued
+  running
+  done
+  failed
+  /// Settled without a verdict: the evaluator did not apply (e.g. a RAG judge on a trace with
+  /// no retrieved passages) or the project's daily judge limit was reached. `reasoning` says which.
+  skipped
 }
 
 model EvalRun {

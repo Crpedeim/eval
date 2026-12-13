@@ -1,13 +1,16 @@
 import { auth } from "@/auth";
 import { db } from "./db";
+import type { Prisma } from "@/generated/prisma/client";
 import { timeSeries, evalSummary, latencyStats, retryHealth } from "./metrics";
 import { getBoss } from "./queue";
 import { createDocumentAndEnqueue, type DocumentUpload } from "./rag/documents";
 import { createRagEvalRun, ragModelConfig, type RagDataset } from "./rag/eval";
 import type { RetrievalMode } from "./rag/retrieve";
-import { answerQuestion, RAG_TRACE_NAME } from "./rag/pipeline";
-import { FAITHFULNESS_RUBRIC, RELEVANCE_RUBRIC } from "./rag/judges";
+import { answerQuestion } from "./rag/pipeline";
+import { DEFAULT_PROJECT_EVALUATORS } from "./evaluators/templates";
 import { generateApiKey } from "./api-key";
+import * as admin from "./evaluator-admin";
+import { judgeUsageToday } from "./judge-usage";
 import {
   projectCards, projectOverview, projectTraces, traceDetail, evaluationsOverview, ragOverview, ragEvalRunReport,
   type TraceFilters,
@@ -82,7 +85,8 @@ export class TenantScope {
 
   /**
    * Self-serve: a user with no organization gets a personal one (as owner) on their first
-   * project. New projects start with the two RAG judges, scoped to rag.answer traces.
+   * project. New projects start with the RAG evaluators (groundedness, context relevance,
+   * answer relevance, citations); they run only on traces that carry retrieved passages.
    */
   async createProject(name: string) {
     return db.$transaction(async (tx) => {
@@ -94,16 +98,49 @@ export class TenantScope {
       }
       const project = await tx.project.create({ data: { orgId, name } });
       await tx.evaluator.createMany({
-        data: [
-          { name: "rag-faithfulness", rubric: FAITHFULNESS_RUBRIC },
-          { name: "rag-answer-relevance", rubric: RELEVANCE_RUBRIC },
-        ].map((j) => ({
-          projectId: project.id, name: j.name, type: "llm_judge" as const,
-          config: { rubric: j.rubric, threshold: 0.7 }, traceName: RAG_TRACE_NAME, active: true,
+        data: DEFAULT_PROJECT_EVALUATORS.map((t) => ({
+          projectId: project.id, name: t.name, type: t.type, config: t.config as Prisma.InputJsonValue, active: true,
         })),
       });
       return project;
     });
+  }
+
+  // ---- evaluators managed from the dashboard (src/lib/evaluator-admin.ts) -----------------
+
+  async createEvaluator(projectId: string, input: unknown, opts: { backfill?: boolean } = {}) {
+    await this.assertProject(projectId);
+    return admin.createEvaluator(projectId, input, opts);
+  }
+
+  async updateEvaluator(projectId: string, evaluatorId: string, input: unknown) {
+    await this.assertProject(projectId);
+    return admin.updateEvaluator(projectId, evaluatorId, input);
+  }
+
+  async setEvaluatorActive(projectId: string, evaluatorId: string, active: boolean) {
+    await this.assertProject(projectId);
+    return admin.setEvaluatorActive(projectId, evaluatorId, active);
+  }
+
+  async deleteEvaluator(projectId: string, evaluatorId: string) {
+    await this.assertProject(projectId);
+    return admin.deleteEvaluator(projectId, evaluatorId);
+  }
+
+  async testEvaluator(projectId: string, input: unknown, traceId: string) {
+    await this.assertProject(projectId);
+    return admin.testEvaluator(projectId, input, traceId);
+  }
+
+  async testTraceChoices(projectId: string) {
+    await this.assertProject(projectId);
+    return admin.testTraceChoices(projectId);
+  }
+
+  async judgeUsage(projectId: string) {
+    await this.assertProject(projectId);
+    return judgeUsageToday(projectId);
   }
 
   async apiKeys(projectId: string) {

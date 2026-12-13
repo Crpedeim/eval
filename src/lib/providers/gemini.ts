@@ -27,8 +27,9 @@ export class GeminiProvider implements JudgeProvider {
 
   async complete(req: JudgeRequest): Promise<JudgeResult> {
     const started = performance.now();
+    const model = req.model ?? this.model;
     const res = await client().models.generateContent({
-      model: this.model,
+      model,
       contents: `${req.system}\n\n${req.prompt}`,
       config: {
         responseMimeType: "application/json",
@@ -40,7 +41,7 @@ export class GeminiProvider implements JudgeProvider {
     const latencyMs = Math.round(performance.now() - started);
     const text = res.text;
     if (!text) throw new Error("empty response from judge");
-    return { data: JSON.parse(text), usage: usageOf(res.usageMetadata), latencyMs };
+    return { model, data: JSON.parse(text), usage: usageOf(res.usageMetadata), latencyMs };
   }
 }
 

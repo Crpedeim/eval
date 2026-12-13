@@ -7,6 +7,22 @@ import { computeCostUsd } from "./pricing";
  */
 export const MAX_SPANS = 500;
 
+/** Most retrieved passages one span (or `metadata.contexts`) may carry. */
+export const MAX_PASSAGES = 20;
+
+/**
+ * A passage a RAG app retrieved, sent as `metadata.documents` on a span with
+ * `kind: "retrieval"`. RAG evaluators judge the answer against these.
+ */
+export const RetrievedDocument = z.object({
+  content: z.string().min(1),
+  id: z.union([z.string(), z.number()]).optional(),
+  source: z.string().optional(),
+  score: z.number().optional(),
+});
+const RetrievedDocuments = z.array(RetrievedDocument).max(MAX_PASSAGES);
+const Contexts = z.array(z.string().min(1)).max(MAX_PASSAGES);
+
 export const SpanInput = z.object({
   /** Caller's id for this span, unique within the request; children point at it with parentId. */
   id: z.string().min(1).max(128).optional(),
@@ -39,6 +55,16 @@ export const TraceInput = z
   })
   .superRefine((t, ctx) => {
     const spans = t.spans ?? [];
+    // Retrieved passages, when present, must have the documented shape (see RAG apps in the doc).
+    if (t.metadata?.contexts !== undefined && !Contexts.safeParse(t.metadata.contexts).success) {
+      ctx.addIssue({ code: "custom", path: ["metadata", "contexts"], message: `must be an array of at most ${MAX_PASSAGES} non-empty strings` });
+    }
+    spans.forEach((s, i) => {
+      const docs = s.metadata?.documents;
+      if (s.kind === "retrieval" && docs !== undefined && !RetrievedDocuments.safeParse(docs).success) {
+        ctx.addIssue({ code: "custom", path: ["spans", i, "metadata", "documents"], message: `must be an array of at most ${MAX_PASSAGES} objects with a non-empty "content" string` });
+      }
+    });
     const ids = new Map<string, number>();
     spans.forEach((s, i) => {
       if (s.id === undefined) return;

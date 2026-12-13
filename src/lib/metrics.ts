@@ -21,6 +21,8 @@ export type EvalSummary = {
   passed: number;
   failed: number;
   errored: number;
+  /** Settled without a verdict: not applicable to the trace, or the daily judge limit. */
+  skipped: number;
   passRate: number | null;
   avgScore: number | null;
   /** Recorded judge-call cost (llm_judge only), and how many runs carry a recorded cost. */
@@ -81,6 +83,7 @@ export async function evalSummary(projectId: string, days = 14, until: Date = no
       count(*) filter (where er.status = 'done' and er.passed)::int    as "passed",
       count(*) filter (where er.status = 'done' and not er.passed)::int as "failed",
       count(*) filter (where er.status = 'failed')::int                as "errored",
+      count(*) filter (where er.status = 'skipped')::int               as "skipped",
       case when count(*) filter (where er.status = 'done') = 0 then null
            else (count(*) filter (where er.status = 'done' and er.passed)::float8
                  / count(*) filter (where er.status = 'done')) end     as "passRate",

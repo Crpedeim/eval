@@ -74,16 +74,21 @@ export function KpiCard({
   );
 }
 
-export type EvalState = "pass" | "fail" | "error" | "pending";
+export type EvalState = "pass" | "fail" | "error" | "pending" | "skipped";
 
 export const evalState = (r: { status: string; passed: boolean | null }): EvalState =>
-  r.status === "failed" ? "error" : r.status !== "done" ? "pending" : r.passed ? "pass" : "fail";
+  r.status === "failed" ? "error"
+    : r.status === "skipped" ? "skipped"
+    : r.status !== "done" ? "pending"
+    : r.passed ? "pass" : "fail";
 
 const DOT: Record<EvalState, string> = {
   pass: "bg-success",
   fail: "bg-destructive",
   error: "bg-warning",
   pending: "bg-muted-foreground/40",
+  // hollow: settled, but without a verdict
+  skipped: "border border-muted-foreground/60 bg-transparent",
 };
 
 export function StatusDot({ state, className }: { state: EvalState; className?: string }) {

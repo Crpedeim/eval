@@ -14,13 +14,14 @@ export function EvalSummary({ runs }: { runs: EvalRunLite[] }) {
   const settled = states.filter((s) => s === "pass" || s === "fail").length;
   const passed = states.filter((s) => s === "pass").length;
   const pending = states.filter((s) => s === "pending").length;
+  const label = pending === runs.length ? "pending" : settled === 0 && pending === 0 ? "skipped" : `${passed}/${settled}`;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span className="inline-flex items-center gap-2 rounded-md px-1 py-0.5 hover:bg-muted">
           <span className="flex gap-1">{states.map((s, i) => <StatusDot key={i} state={s} />)}</span>
           <span className="text-xs tabular-nums text-muted-foreground">
-            {pending === runs.length ? "pending" : `${passed}/${settled}`}
+            {label}
           </span>
         </span>
       </TooltipTrigger>

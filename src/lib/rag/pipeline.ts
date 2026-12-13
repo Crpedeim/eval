@@ -33,6 +33,8 @@ export function buildRagPrompt(question: string, chunks: RetrievedChunk[]): stri
 
 export type SpanRecord = {
   name: string;
+  /** "retrieval" spans carry `metadata.documents`, which the RAG evaluators read. */
+  kind: "retrieval" | "llm";
   model: string;
   startedAt: Date;
   latencyMs: number;
@@ -93,6 +95,7 @@ export async function answerQuestion(
   const r = await retrieve(projectId, question, k, embedder, opts.retrieval ?? retrievalMode());
   const retrieveSpan: SpanRecord = {
     name: "retrieve",
+    kind: "retrieval",
     model: r.embedModel,
     startedAt: retrieveStartedAt,
     latencyMs: Math.round(r.embedMs + r.searchMs),
@@ -112,6 +115,10 @@ export async function answerQuestion(
       }),
       // Gemini's embedding API returns no usage, so query tokens are chars/4.
       tokensEstimated: true,
+      // The retrieved passages in prompt order, as the tracing API's RAG contract expects.
+      documents: r.chunks.map((c) => ({
+        id: c.id, source: `${c.documentName} #${c.idx}`, content: c.content, score: Math.round(c.score * 1e4) / 1e4,
+      })),
     },
   };
 
@@ -125,6 +132,7 @@ export async function answerQuestion(
   const outputTokens = g.completionTokens + g.thoughtsTokens;
   const generateSpan: SpanRecord = {
     name: "generate",
+    kind: "llm",
     model: generator.model,
     startedAt: generateStartedAt,
     latencyMs: genMs,
@@ -180,7 +188,7 @@ export async function answerQuestion(
       traceId: trace.id, answer: g.text, citations, chunks: r.chunks, spans, latencyMs, costUsd,
     };
     await opts.inTransaction?.(tx, result);
-    const evalsQueued = await createEvalRunsAndEnqueue(tx, trace.id, projectId, traceName);
+    const evalsQueued = await createEvalRunsAndEnqueue(tx, trace.id, projectId, traceName, r.chunks.length > 0);
     return { traceId: trace.id, evalsQueued };
   });
 

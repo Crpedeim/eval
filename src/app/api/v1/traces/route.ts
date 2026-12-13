@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { authenticateApiKey } from "@/lib/authenticate-request";
 import { getBoss } from "@/lib/queue";
 import { createEvalRunsAndEnqueue } from "@/lib/enqueue-evals";
+import { ragContext } from "@/lib/evaluators/context";
 import { log } from "@/lib/logger";
 import { TraceInput, spanCostUsd, traceCostUsd } from "@/lib/trace-input";
 
@@ -76,7 +77,11 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      const enqueued = await createEvalRunsAndEnqueue(tx, trace.id, auth.project.id, d.name);
+      const hasPassages = ragContext(
+        { input: d.input, metadata: d.metadata ?? null },
+        (d.spans ?? []).map((s) => ({ kind: s.kind ?? null, metadata: s.metadata ?? null }))
+      ) !== null;
+      const enqueued = await createEvalRunsAndEnqueue(tx, trace.id, auth.project.id, d.name, hasPassages);
 
       if (simulateFailure) {
         throw new Error("simulated crash after writes, before commit");
