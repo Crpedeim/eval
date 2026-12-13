@@ -56,7 +56,7 @@ export default function Home() {
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
-            <Button asChild size="sm"><Link href="/login"><GithubIcon className="size-4" /> Sign in</Link></Button>
+            <Button asChild size="sm"><Link href="/login" prefetch={false}><GithubIcon className="size-4" /> Sign in</Link></Button>
           </div>
         </div>
       </header>
@@ -79,7 +79,7 @@ export default function Home() {
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild size="lg" className="h-11 px-5 text-base"><Link href="/demo">View live demo <ArrowRight /></Link></Button>
               <Button asChild size="lg" variant="outline" className="h-11 px-5 text-base">
-                <Link href="/login"><GithubIcon className="size-4" /> Sign in with GitHub</Link>
+                <Link href="/login" prefetch={false}><GithubIcon className="size-4" /> Sign in with GitHub</Link>
               </Button>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">The demo is public and read-only. No account needed.</p>

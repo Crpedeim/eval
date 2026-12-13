@@ -23,7 +23,7 @@ export default async function DemoLayout({ children }: LayoutProps<"/demo">) {
         <p className="text-muted-foreground">
           <span className="font-medium text-foreground">Public demo, read-only.</span>{" "}
           Trace contents are synthetic sample data; the assertion results, LLM-judge verdicts and RAG answers were
-          produced by the platform itself. <Link href="/login?callbackUrl=%2Fprojects" className="font-medium text-primary underline-offset-4 hover:underline">Sign in with GitHub</Link> to
+          produced by the platform itself. <Link href="/login?callbackUrl=%2Fprojects" prefetch={false} className="font-medium text-primary underline-offset-4 hover:underline">Sign in with GitHub</Link> to
           create your own project.
         </p>
       </div>

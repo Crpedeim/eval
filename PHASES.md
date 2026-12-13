@@ -377,3 +377,75 @@ Demo data on production (project `cmxkj9ldn0001ismkq4zm46yl`, org `demo`):
   request p50 / p95 1,859 / 2,418 ms, $0.000940 per answer, **$0.004554 per evaluated answer**
   incl. 68 judge calls, $0.1548 for the run; answers settled 200 s and all judges 550 s after
   start, all on the scheduled drain job.
+
+---
+
+# RAG evaluators for any app + custom judges (2026-12-13)
+
+Goal: judge users' own RAG apps (not just the built-in pipeline), and let users define their
+own LLM judges in the dashboard, with a spending cap because the site is public.
+
+Agreed: RAG evaluation for users' apps; 200 judge calls per project per UTC day, at most 8
+evaluators per project; judges selectable between Flash and Pro.
+
+Done (branch `claude/custom-judges`):
+1. **Passages in traces.** A span with `kind: "retrieval"` may carry `metadata.documents`
+   (or the trace `metadata.contexts`); validated by the ingestion schema (at most 20, each with
+   `content`). `ragContext()` extracts question + passages. The built-in pipeline now records
+   its chunks the same way, so one set of evaluators covers both.
+2. **Engine.** `llm_judge` config gains `model` (flash | pro), `inputs` (io | rag) and `mode`
+   (rubric | context_relevance). Context relevance is one call returning a verdict per passage.
+   New free assertion `citations_valid`. `metadata.reference` is shown to judges when present.
+   New status `skipped` (not applicable, or limit reached), never counted in pass rates.
+   RAG evaluators are only queued for traces that carry passages.
+3. **Daily judge limit.** `JudgeUsage(projectId, day, calls)`. One atomic upsert reserves a
+   call only while under the limit. Over the limit, a run settles `skipped` with no model call.
+   `JUDGE_DAILY_LIMIT` (default 200), `JUDGE_LIMIT_EXEMPT_PROJECTS`.
+4. **Dashboard.** New evaluator dialog (templates for judges, the RAG set and assertions;
+   rubric, threshold, Flash or Pro with prices, trace-name scope; test on a recent trace;
+   optional run on up to 50 recent matching traces), card menu (edit / pause / delete with
+   confirmation), judge-calls-today strip, retrieved passages on the trace page. Server
+   actions through `TenantScope`; logic in `src/lib/evaluator-admin.ts`.
+5. **New projects** start with the RAG set: groundedness, context relevance, answer
+   relevance, citations.
+6. **Demo:** `seed-demo.ts rag-app`, a sample help-center RAG app with planted mistakes.
+
+Also fixed: sign-in links were prefetched by Next; `/login` redirects to github.com, so every
+page view logged CORS errors and started an OAuth handshake. Now `prefetch={false}`.
+
+Checked:
+- 92 tests pass against the bench branch (8 new DB integration tests, 15 new unit tests);
+  `next build` succeeds. Among them: 12 concurrent reservations against a limit of 5 → exactly
+  5 granted; the doc's RAG curl example parses and yields the passages.
+- Locally on bench, in the browser pane (signed in): created a project (got the 4 RAG
+  evaluators), sent the doc's example and a hallucinated variant through the API:
+  - correct answer: groundedness 1.00, context relevance 0.50 (1 of 2 passages relevant),
+    answer relevance 1.00, citations pass;
+  - "30 days and a free gift card [1][3]": groundedness 0.00, citations fail ("cites [3], but
+    only 2 passages were retrieved");
+  - a plain trace without passages queued 0 evaluations.
+  Created a Pro judge from a blank rubric, scoped to `support.answer`; its test run scored
+  the hallucinated trace 0.00 (615 tokens, $0.00562); the 50-trace backfill ran it on both
+  matching traces (1.00 and 0.00). Paused (badge, results kept), deleted (confirmation;
+  4 / 8 left). Duplicate name → inline error. Worker with `JUDGE_DAILY_LIMIT=11` at 9 used: 2
+  judges ran, the 3rd settled `skipped` (limit), the free citation check ran. 375 px light
+  theme: no horizontal scroll. Demo pages: no forms, no action references, no evaluator
+  controls.
+- Production: migration `20261213100000_custom_judges` applied by the `eval-migrate` job;
+  row counts identical before and after (traces 6,844, spans 1,097, evaluators 21, eval runs
+  19,043, projects 7, API keys 6, documents 6, chunks 110). No pg_dump / Neon API key was
+  available for a separate backup; the migration only adds an enum value and a table.
+- Live demo RAG app (7 traces, 14 judge calls, $0.016759 of judging):
+
+  | Scenario | groundedness | context relevance | citations |
+  |---|---|---|---|
+  | correct, cited | 1.00 | 0.33 ✗ | pass |
+  | correct, two passages | 1.00 | 1.00 | pass |
+  | hallucination (phone support 24/7) | **0.00 ✗** | 0.50 | pass |
+  | off-topic retrieval, honest answer | 1.00 | **0.00 ✗** | fail (no citations) |
+  | cites [3] with 2 passages | 1.00 | 0.50 | **fail** |
+  | correct, cited | 1.00 | 0.50 | pass |
+  | partly unsupported (adds phone support) | **0.50 ✗** | 0.50 | pass |
+
+- Not checked by me: the dashboard's evaluator dialog on the live site (needs your GitHub
+  sign-in); the same code was exercised locally above.

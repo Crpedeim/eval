@@ -114,7 +114,7 @@ export function AppShell({ basePath, project, projects = [], user, demo = false,
               <p className="font-medium">Like what you see?</p>
               <p className="mt-1 text-muted-foreground">Sign in to create a project and send your own traces.</p>
               <Button asChild size="sm" className="mt-2 w-full">
-                <Link href="/login"><GithubIcon /> Sign in with GitHub</Link>
+                <Link href="/login" prefetch={false}><GithubIcon /> Sign in with GitHub</Link>
               </Button>
             </div>
           )}
@@ -138,7 +138,7 @@ export function AppShell({ basePath, project, projects = [], user, demo = false,
               <UserMenu user={user} />
             ) : (
               <Button asChild size="sm" variant="outline">
-                <Link href="/login"><GithubIcon /> Sign in</Link>
+                <Link href="/login" prefetch={false}><GithubIcon /> Sign in</Link>
               </Button>
             )}
           </div>

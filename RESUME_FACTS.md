@@ -411,3 +411,23 @@ The worker is the only thing that costs money while the site is idle.
 - **Demo eval run on production** (project-docs-v1, 34 questions): recall@5 1.000, MRR 0.926,
   judges 1.000, p50 1,859 ms, $0.004554 per evaluated answer including judges.
 - Same live URL as before; deployed as revision `eval-web-00005` of the existing service.
+
+---
+
+## 8. 2026-12-13: RAG evaluation for any app, custom LLM judges **[ran]**
+
+- **RAG evaluators for users' own apps:** traces carry the retrieved passages; groundedness,
+  context relevance (one verdict per passage in one judge call), answer relevance and a free
+  citation check. They are queued only for traces with passages.
+- **Measured on the live demo** (7 sample RAG traces with planted mistakes): the hallucinated
+  answer scored groundedness 0.00, the partly unsupported one 0.50, the off-topic retrieval
+  context relevance 0.00, and the citation of a non-existent passage failed. Correct answers
+  scored 1.00 on groundedness. 14 judge calls cost $0.016759.
+- **Custom judges in the dashboard:** templates or a blank rubric, threshold, Flash or Pro,
+  trace-name scope, test on a real trace before saving, backfill up to 50 traces, edit /
+  pause / delete. Config validated server-side with each type's zod schema; regex patterns
+  with nested quantifiers rejected.
+- **Cost guard for a public site:** 200 judge calls per project per day, reserved with one
+  atomic upsert (12 concurrent reservations vs a limit of 5 → exactly 5); over the limit,
+  runs settle as `skipped` without a model call.
+- **Tests:** 92 pass (bench branch). Production migration left every row count unchanged.
