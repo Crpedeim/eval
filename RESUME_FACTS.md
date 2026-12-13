@@ -431,3 +431,4 @@ The worker is the only thing that costs money while the site is idle.
   atomic upsert (12 concurrent reservations vs a limit of 5 → exactly 5); over the limit,
   runs settle as `skipped` without a model call.
 - **Tests:** 92 pass (bench branch). Production migration left every row count unchanged.
+- Same live URL; deployed as revision `eval-web-00007` of the existing service.

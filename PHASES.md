@@ -431,7 +431,7 @@ Checked:
   judges ran, the 3rd settled `skipped` (limit), the free citation check ran. 375 px light
   theme: no horizontal scroll. Demo pages: no forms, no action references, no evaluator
   controls.
-- Production: migration `20261213100000_custom_judges` applied by the `eval-migrate` job;
+- Production (revision `eval-web-00007`, same URL): migration `20261213100000_custom_judges` applied by the `eval-migrate` job;
   row counts identical before and after (traces 6,844, spans 1,097, evaluators 21, eval runs
   19,043, projects 7, API keys 6, documents 6, chunks 110). No pg_dump / Neon API key was
   available for a separate backup; the migration only adds an enum value and a table.
