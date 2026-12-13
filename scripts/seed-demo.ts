@@ -12,9 +12,12 @@
  *                                                   runs the LLM judges and ingests the documents
  *   BASE_URL=… npx tsx scripts/seed-demo.ts rag      after ingestion: 5 questions via /api/v1/rag/query and one
  *                                                   project-docs-v1 eval run (34 questions) for the worker
+ *   BASE_URL=… npx tsx scripts/seed-demo.ts rag-app  a sample help-center RAG app: 7 traces with retrieved passages
+ *                                                   through the API (some answers deliberately wrong), judged by
+ *                                                   the RAG evaluators (groundedness, context relevance, citations)
  *
  * Uses DIRECT_URL / DATABASE_URL from the environment. The `live` and `rag` steps cost Gemini
- * calls (judges, embeddings, answers); `setup` and `backfill` cost nothing.
+ * calls (judges, embeddings, answers), `rag-app` 14 judge calls; `setup` and `backfill` cost nothing.
  */
 import "dotenv/config";
 import { randomUUID } from "crypto";
@@ -29,6 +32,7 @@ import { assertionEvaluator } from "../src/lib/evaluators/assertion";
 import { FAITHFULNESS_RUBRIC, RELEVANCE_RUBRIC } from "../src/lib/rag/judges";
 import { RAG_TRACE_NAME } from "../src/lib/rag/pipeline";
 import { createRagEvalRun, RagDataset, ragModelConfig } from "../src/lib/rag/eval";
+import { TEMPLATES } from "../src/lib/evaluators/templates";
 
 const ORG_SLUG = "demo";
 const PROJECT_NAME = "Public demo";
@@ -348,8 +352,71 @@ async function rag() {
   console.log(`eval run ${runId}: ${items} questions queued for the worker`);
 }
 
+// ---- rag-app: a sample RAG app of the kind a user would trace --------------------------------
+// A help center for a fictional note-taking app. Each case is one request: the passages its
+// retriever returned (in prompt order) and the answer its model gave. Some answers are wrong on
+// purpose, so the RAG evaluators have something to catch.
+const KB = {
+  refunds: { source: "billing/refunds.md", content: "Refunds for annual plans are issued within 5 business days of the request. Monthly plans are not refunded; cancelling stops the next renewal." },
+  invoices: { source: "billing/invoices.md", content: "Invoices are emailed to the account owner on the 1st of each month and can be downloaded as PDF under Settings → Billing." },
+  support: { source: "help/contact.md", content: "Support is available by email at the help desk, Monday to Friday, 9:00–18:00 CET. There is no phone support." },
+  sso: { source: "security/sso.md", content: "SAML single sign-on is available on the Business plan. Admins configure it under Settings → Security → SSO." },
+  export: { source: "data/export.md", content: "Notes can be exported as Markdown or PDF. Workspace admins can export the whole workspace as a ZIP from Settings → Data." },
+  offline: { source: "apps/offline.md", content: "The desktop and mobile apps keep recently opened notes available offline and sync changes when the device reconnects." },
+  plans: { source: "billing/plans.md", content: "The Free plan includes 3 notebooks. Pro adds unlimited notebooks and version history. Business adds SSO and admin controls." },
+};
+type Doc = { source: string; content: string };
+const RAG_APP: { q: string; docs: Doc[]; a: string; why: string }[] = [
+  { q: "How long do refunds take for an annual plan?", docs: [KB.refunds, KB.invoices, KB.plans], a: "Refunds for annual plans are issued within 5 business days of your request [1].", why: "correct, cited" },
+  { q: "Which plan do I need for SSO, and where do I set it up?", docs: [KB.sso, KB.plans], a: "SAML SSO is on the Business plan [1][2]. An admin sets it up under Settings → Security → SSO [1].", why: "correct, two passages" },
+  { q: "Can I call support by phone?", docs: [KB.support, KB.invoices], a: "Yes, phone support is available 24/7, and you can also email the help desk [1].", why: "hallucination: contradicts the passage" },
+  { q: "How do I export my whole workspace?", docs: [KB.invoices, KB.refunds, KB.plans], a: "The help center articles I found don't explain how to export a workspace.", why: "retrieval missed: off-topic passages, honest answer" },
+  { q: "Do my notes work offline?", docs: [KB.offline, KB.export], a: "Yes: the desktop and mobile apps keep recently opened notes offline and sync when you reconnect [3].", why: "cites a passage that wasn't retrieved" },
+  { q: "Where can I download my invoices?", docs: [KB.invoices, KB.refunds], a: "Invoices are emailed on the 1st of each month and can be downloaded as PDF under Settings → Billing [1].", why: "correct, cited" },
+  { q: "What does the Pro plan add?", docs: [KB.plans, KB.sso], a: "Pro adds unlimited notebooks, version history and priority phone support [1].", why: "partly unsupported: adds phone support" },
+];
+const RAG_APP_EVALUATORS = ["rag-groundedness", "rag-context-relevance", "rag-citations"];
+
+async function ragApp() {
+  const base = process.env.BASE_URL;
+  if (!base) throw new Error("set BASE_URL to the web app (e.g. the live URL)");
+  const project = await demoProject();
+  for (const name of RAG_APP_EVALUATORS) {
+    const t = TEMPLATES.find((x) => x.name === name)!;
+    const data = { type: t.type, config: t.config as Prisma.InputJsonValue, traceName: null, active: true };
+    const existing = await db.evaluator.findFirst({ where: { projectId: project.id, name } });
+    if (existing) await db.evaluator.update({ where: { id: existing.id }, data });
+    else await db.evaluator.create({ data: { projectId: project.id, name, ...data } });
+  }
+  const done = await db.trace.count({ where: { projectId: project.id, metadata: { path: ["ragApp"], equals: true } } });
+  if (done > 0) {
+    console.log(`rag-app traces already present (${done}); skipping`);
+    return;
+  }
+  await withTempKey(project.id, async (key) => {
+    for (const c of RAG_APP) {
+      const searchMs = latency(140), genMs = latency(1100);
+      const prompt = between(380, 620), completion = between(30, 70);
+      const r = await post(base, key, "/api/v1/traces", {
+        name: "helpcenter.answer", input: c.q, output: c.a, model: "gemini-3.8-flash",
+        latencyMs: searchMs + genMs,
+        metadata: { synthetic: true, ragApp: true, app: "helpcenter-sample", question: c.q, scenario: c.why },
+        spans: [
+          {
+            name: "search", kind: "retrieval", model: "gemini-embedding-001", latencyMs: searchMs,
+            promptTokens: Math.ceil(c.q.length / 4),
+            metadata: { documents: c.docs.map((d, i) => ({ ...d, id: `kb-${i + 1}`, score: Math.round((0.86 - i * 0.12) * 100) / 100 })) },
+          },
+          { name: "answer", kind: "llm", model: "gemini-3.8-flash", latencyMs: genMs, promptTokens: prompt, completionTokens: completion },
+        ],
+      });
+      console.log(`${c.why.padEnd(44)} -> ${r.id}, ${r.evalsQueued} evaluations queued`);
+    }
+  });
+}
+
 const step = process.argv[2];
-const steps: Record<string, () => Promise<void>> = { setup, backfill, live, rag };
+const steps: Record<string, () => Promise<void>> = { setup, backfill, live, rag, "rag-app": ragApp };
 if (!steps[step]) {
   console.error(`usage: seed-demo.ts ${Object.keys(steps).join(" | ")}`);
   process.exit(1);

@@ -104,6 +104,9 @@ Recharts · Postgres + pgvector · Prisma 7 · pg-boss · Auth.js · Gemini · G
 - **Public demo** at `/demo`: the same views, read-only, for one project set by
   `DEMO_PROJECT_ID`. Reads are cached for 5 minutes, and it never renders a form or calls a
   write action.
+- **Evaluator builder**: a dialog with templates, a live test run on a real trace (score,
+  reasoning, tokens, cost) before saving, then edit, pause and delete from each card's menu.
+  Server actions return errors as values; toasts confirm.
 - **One-click GitHub sign-in**: `/login` is a route handler that redirects straight to
   GitHub and back to the page you came from (same-origin paths only).
 - Loading skeletons, error boundaries, empty states and onboarding; checked at 375 px
@@ -368,13 +371,56 @@ rates, latency percentiles, and retry health. Range clamped to 90 days.
 ## Evaluators
 
 **`assertion`** — deterministic. `non_empty`, `json_valid`, `contains`, `regex`,
-`max_length`. Free, instant, catches structural problems only.
+`max_length`, `citations_valid`. Free, instant, catches structural problems only.
 
 **`llm_judge`** — a rubric plus a pass threshold. Returns a 0–1 score with reasoning.
-Catches semantic quality; costs money, adds latency, and is nondeterministic.
+Catches semantic quality; costs money, adds latency, and is nondeterministic. Each judge runs
+on **Flash** (`gemini-3.8-flash`) or **Pro** (`gemini-3.1-pro-preview`), and is billed at that
+model's price.
 
 Running both is the point. An output can be non-empty, well-formed, under the length limit,
 and completely unrelated to the input — only the judge catches that.
+
+### Evaluating any RAG app
+
+A RAG app sends the passages it retrieved inside its trace (`metadata.documents` on a span
+with `kind: "retrieval"`; see [docs/TRACING_API.md](docs/TRACING_API.md#rag-apps)). Every
+new project starts with four RAG evaluators. They are queued only for traces that carry
+passages:
+
+| Evaluator | Catches | How |
+|---|---|---|
+| groundedness | hallucination: claims the passages don't support | judge sees question, numbered passages, answer |
+| context relevance | retrieval that found the wrong passages | one judge call returns a verdict per passage; score = share relevant |
+| answer relevance | answers that dodge the question | judge |
+| citations | `[n]` markers that point at nothing | free, deterministic |
+
+The demo's sample help-center app shows each one catching a planted mistake. A hallucinated
+answer ("phone support 24/7" when the passage says there is none) fails groundedness. An
+off-topic retrieval scores 0 on context relevance. A `[3]` with two passages fails the
+citation check.
+
+### Custom judges from the dashboard
+
+**Evaluations → New evaluator** creates an LLM judge, RAG judge or assertion:
+- start from a template (helpfulness, correctness against `metadata.reference`, tone and
+  safety, conciseness, the RAG set) or a blank rubric;
+- set the pass threshold, Flash or Pro, and optionally a trace name to scope it to;
+- **test it on a recent trace** before saving (score, reasoning, tokens, cost);
+- optionally run it on up to 50 recent matching traces.
+
+Evaluators can be edited (future runs only), paused (results kept) and deleted. Config is
+validated server-side with each evaluator type's zod schema. Regex patterns with nested
+quantifiers are rejected so a user pattern can't stall the worker. A project has at most 8
+evaluators.
+
+**Daily judge limit.** The site is public and every judge call is billed to the deployment,
+so each project gets 200 judge calls per UTC day (`JUDGE_DAILY_LIMIT`; projects in
+`JUDGE_LIMIT_EXEMPT_PROJECTS` are exempt). Before each call the worker reserves a slot with
+one atomic upsert, which only increments while under the limit, so concurrent workers can't
+overshoot (tested with 12 concurrent reservations against a limit of 5). Over the limit, a
+run settles as **skipped** with the reason, without calling the model. Skipped runs are
+shown separately and never count toward pass rates.
 
 ---
 
@@ -513,10 +559,9 @@ How each number was measured: [PHASES.md](PHASES.md), Phase 5.
 2. **Consistency evaluator** — run the same judge N times, report variance.
 3. **Reconciler** — sweep evaluations stuck in non-terminal states with no live job, and
    re-enqueue. The safety net beneath the transaction.
-4. **Evaluator management UI** — validation driven by each evaluator's registered zod schema.
-5. **Published ingestion SDK** with batching and a `wrap()` helper that times and logs a call
+4. **Published ingestion SDK** with batching and a `wrap()` helper that times and logs a call
    automatically.
-6. **Row-Level Security**, now viable post-deployment where a per-query transaction costs
+5. **Row-Level Security**, now viable post-deployment where a per-query transaction costs
    microseconds.
 
 ---
