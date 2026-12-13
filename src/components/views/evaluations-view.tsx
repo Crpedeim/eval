@@ -9,6 +9,35 @@ import { fmtAgo, fmtInt, fmtMs, fmtScore, fmtUsd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EvaluationsOverview } from "@/lib/project-data";
 import type { ViewContext } from "./overview-view";
+import { Progress } from "@/components/ui/progress";
+import { describeEvaluator } from "@/lib/evaluators/describe";
+import { EvaluatorDialog, EvaluatorMenu, type ManageContext } from "@/components/app/evaluator-dialog";
+
+/** Present on the signed-in page only; the demo renders the same view read-only. */
+export type EvaluationsManage = ManageContext & { usage: { used: number; limit: number | null }; maxEvaluators: number };
+
+
+function UsageStrip({ manage, count }: { manage: EvaluationsManage; count: number }) {
+  const { used, limit } = manage.usage;
+  return (
+    <div className="mb-4 flex flex-col gap-2 rounded-xl border bg-card px-4 py-3 text-sm lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="text-muted-foreground">Judge calls today</span>
+        {limit == null ? (
+          <span className="font-medium tabular-nums">{fmtInt(used)} · no limit</span>
+        ) : (
+          <>
+            <Progress value={limit ? Math.min(100, (used / limit) * 100) : 100} className="h-1.5 w-32 sm:w-40" />
+            <span className="font-medium tabular-nums">{fmtInt(used)} / {fmtInt(limit)}</span>
+          </>
+        )}
+      </div>
+      <span className="text-xs text-muted-foreground lg:text-right">
+        Resets 00:00 UTC; over the limit, judge runs are skipped. Assertions are free. {count} / {manage.maxEvaluators} evaluators.
+      </span>
+    </div>
+  );
+}
 
 /** Pass rate as a ring (SVG, server-rendered). */
 function Ring({ value }: { value: number | null }) {
@@ -28,37 +57,47 @@ function Ring({ value }: { value: number | null }) {
   );
 }
 
-export function EvaluationsView({ data, ctx }: { data: EvaluationsOverview; ctx: ViewContext }) {
+export function EvaluationsView({ data, ctx, manage }: { data: EvaluationsOverview; ctx: ViewContext; manage?: EvaluationsManage }) {
   const range = <RangeTabs days={data.days} hrefFor={(d) => `${ctx.basePath}/evaluations?days=${d}`} />;
+  const canAdd = manage && data.evaluators.length < manage.maxEvaluators;
   return (
     <>
       <PageHeader
         title="Evaluations"
-        description="Every trace is graded in the background by the project's evaluators: deterministic assertions and LLM judges."
-        actions={range}
+        description="Every trace is graded in the background by the project's evaluators: deterministic assertions, LLM judges, and RAG judges that check answers against the retrieved passages."
+        actions={<div className="flex flex-wrap items-center gap-2">{range}{canAdd && <EvaluatorDialog manage={manage} />}</div>}
       />
+      {manage && <UsageStrip manage={manage} count={data.evaluators.length} />}
 
       {data.evaluators.length === 0 ? (
-        <EmptyState icon={ShieldCheck} title="No evaluators on this project">
+        <EmptyState icon={ShieldCheck} title="No evaluators on this project" action={canAdd ? <EvaluatorDialog manage={manage} /> : undefined}>
           Evaluators are added per project; each runs on every new trace, or only on traces with a given name.
         </EmptyState>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {data.evaluators.map((e) => {
             const s = e.stats;
+            const d = describeEvaluator(e.type, e.config);
             return (
               <Card key={e.id} className="gap-4">
                 <CardHeader>
                   <div className="flex items-start gap-3">
                     <Ring value={s?.passRate ?? null} />
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <CardTitle className="truncate">{e.name}</CardTitle>
                       <CardDescription className="mt-1 flex flex-wrap gap-1.5">
-                        <Badge variant="outline">{e.type === "llm_judge" ? "LLM judge" : `assertion · ${e.rule ?? "rule"}`}</Badge>
+                        <Badge variant="outline">{d.kind}</Badge>
+                        {d.model && <Badge variant="outline">{d.model}</Badge>}
                         {e.traceName && <Badge variant="secondary" className="font-mono">{e.traceName}</Badge>}
                         {!e.active && <Badge variant="warning">paused</Badge>}
                       </CardDescription>
                     </div>
+                    {manage && (
+                      <EvaluatorMenu
+                        manage={manage}
+                        evaluator={{ id: e.id, name: e.name, type: e.type, active: e.active, traceName: e.traceName, config: e.config }}
+                      />
+                    )}
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -78,13 +117,18 @@ export function EvaluationsView({ data, ctx }: { data: EvaluationsOverview; ctx:
                       </div>
                     ))}
                   </dl>
+                  {(s?.skipped ?? 0) > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      {fmtInt(s!.skipped)} skipped (no retrieved passages, or the daily judge limit); not counted in the pass rate.
+                    </p>
+                  )}
                   {e.trend.length > 1 ? <PassTrendChart data={e.trend} /> : (
                     <p className="text-xs text-muted-foreground">Not enough runs in this period for a trend.</p>
                   )}
                   {(e.rubric || e.threshold != null) && (
                     <details className="text-xs text-muted-foreground">
                       <summary className="cursor-pointer font-medium text-foreground">
-                        {e.type === "llm_judge" ? `Rubric · passes at score ≥ ${e.threshold}` : "Rule"}
+                        {e.type === "llm_judge" ? `${(e.config as { mode?: string }).mode === "context_relevance" ? "Criteria" : "Rubric"} · passes at score ≥ ${e.threshold}` : "Rule"}
                       </summary>
                       {e.rubric && <p className="mt-2 whitespace-pre-line">{e.rubric}</p>}
                     </details>

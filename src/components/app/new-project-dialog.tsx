@@ -26,7 +26,7 @@ export function NewProjectDialog({ defaultOpen = false, trigger }: { defaultOpen
           <DialogHeader>
             <DialogTitle>New project</DialogTitle>
             <DialogDescription>
-              A project holds traces, evaluators and documents. It starts with the two RAG judges; you get an API key next.
+              A project holds traces, evaluators and documents. It starts with four RAG evaluators that judge any trace carrying retrieved passages; you get an API key next.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">

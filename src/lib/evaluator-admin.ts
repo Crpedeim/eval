@@ -12,6 +12,19 @@ import { getEvaluator } from "./evaluators";
 import { evaluateTrace } from "./evaluators/run";
 import { SkipEvaluation } from "./evaluators/types";
 import { judgeUsageToday } from "./judge-usage";
+import { getJudgeProvider } from "./providers";
+import { JUDGE_MODEL_CHOICES, judgeModelId } from "./evaluators/llm-judge";
+import { rateFor } from "./pricing";
+
+/** The judge models a user can pick, with their current per-1M-token prices (null if unpriced). */
+export function judgeModels() {
+  const provider = getJudgeProvider();
+  return JUDGE_MODEL_CHOICES.map((choice) => {
+    const id = judgeModelId(choice, provider);
+    const r = rateFor(id, 0);
+    return { choice, id, input: r?.input ?? null, output: r?.output ?? null };
+  });
+}
 
 export const MAX_EVALUATORS = 8;
 /** "Evaluate recent traces" queues at most this many runs for a new evaluator. */

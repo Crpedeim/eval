@@ -108,3 +108,18 @@ test("docs/TRACING_API.md examples match the schema and cost rules", async () =>
   assert.deepEqual(r.error.flatten().fieldErrors, { spans: ['parentId "plannr" is not the id of a span in this request'] });
   assert.match(doc, /"fieldErrors": \{ "spans": \["parentId \\"plannr\\" is not the id of a span in this request"\] \}/);
 });
+
+test("docs/TRACING_API.md RAG example parses and carries passages the evaluators can read", async () => {
+  const { readFileSync } = await import("fs");
+  const { ragContext } = await import("./evaluators/context");
+  const doc = readFileSync("docs/TRACING_API.md", "utf8");
+  const m = doc.match(/<<'RAGJSON'\n([\s\S]*?)\nRAGJSON\n/);
+  assert.ok(m, "RAG example not found");
+  const t = TraceInput.parse(JSON.parse(m[1]));
+  const ctx = ragContext({ input: t.input, metadata: t.metadata ?? null }, t.spans!.map((s) => ({ kind: s.kind ?? null, metadata: s.metadata ?? null })));
+  assert.equal(ctx!.question, "How long do refunds take?");
+  assert.deepEqual(ctx!.passages.map((p) => p.source), ["billing.md", "about.md"]);
+  const at = new Date("2026-12-13");
+  const expected = computeCostUsd("gemini-embedding-001", 12, 0, at) + computeCostUsd("gemini-3.8-flash", 900, 60, at);
+  assert.ok(Math.abs(traceCostUsd(t, at) - expected) < 1e-12);
+});

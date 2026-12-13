@@ -5,6 +5,8 @@
  * cached and passed to client components.
  */
 import type { Prisma } from "@/generated/prisma/client";
+import { ragContext } from "./evaluators/context";
+import { describeEvaluator } from "./evaluators/describe";
 import { db } from "./db";
 import {
   timeSeries, evalSummary, latencyStats, latencyDaily, retryHealth, evalTrend, recentEvalFailures,
@@ -154,10 +156,13 @@ export async function traceDetail(projectId: string, traceId: string) {
     latencyMs: t.latencyMs, costUsd: Number(t.costUsd), promptTokens: t.promptTokens,
     completionTokens: t.completionTokens, createdAt: t.createdAt, metadata: t.metadata,
     spans: t.spans.map((s) => ({ ...s, costUsd: Number(s.costUsd) })),
+    // what the RAG evaluators were shown, if the trace carries retrieved passages
+    passages: ragContext(t, t.spans)?.passages ?? null,
     evals: t.evalRuns.map((r) => {
       const cfg = (r.evaluator.config ?? {}) as { threshold?: number; rule?: string };
       return {
         id: r.id, evaluator: r.evaluator.name, type: r.evaluator.type, rule: cfg.rule ?? null,
+        label: describeEvaluator(r.evaluator.type, r.evaluator.config),
         threshold: r.evaluator.type === "llm_judge" ? cfg.threshold ?? 0.7 : null,
         status: r.status, passed: r.passed, score: r.score, reasoning: r.reasoning, error: r.error,
         attempts: r.attempts, model: r.model, promptTokens: r.promptTokens, completionTokens: r.completionTokens,

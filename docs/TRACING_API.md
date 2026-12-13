@@ -48,7 +48,7 @@ the server.
 | `completionTokens` | integer ≥ 0 | no | `0` | Include hidden reasoning ("thinking") tokens, since providers bill them as output. |
 | `latencyMs` | integer ≥ 0 | no | `null` | End-to-end wall-clock time. |
 | `status` | string | no | `"ok"` | Free-form, e.g. `"ok"` or `"error"`. |
-| `metadata` | object (string keys, any JSON values) | no | `null` | Stored as JSON. Must be an object, not an array or scalar. |
+| `metadata` | object (string keys, any JSON values) | no | `null` | Stored as JSON. Must be an object, not an array or scalar. Evaluators read three optional keys: `question` and `contexts` (see RAG apps) and `reference`, an expected answer that LLM judges are shown when present. |
 | `spans` | array of Span, at most 500 | no | none | Steps inside the run. See below. |
 
 ### Span fields
@@ -84,6 +84,34 @@ own `model`, tokens, `latencyMs` and `status`. Agents can nest (an orchestrator 
 children are sub-agent spans). Per-span cost is computed from each span's own model and
 tokens, so put tokens on the leaf spans that made the calls and leave them at 0 on agent
 spans that only coordinate, otherwise the same tokens are counted twice.
+
+### RAG apps
+
+Send the passages your app retrieved, and the platform's RAG evaluators judge the answer
+against them:
+
+- On a span with `kind: "retrieval"`, put `metadata.documents`: an array of at most 20
+  objects `{ "content": string, "id"?: string | number, "source"?: string, "score"?: number }`,
+  in the order you gave them to the model (so an answer's `[1]` means the first one).
+  Several retrieval spans are read in order.
+- Or, without spans, put `metadata.contexts` on the trace: an array of at most 20 strings.
+- Put the user's question in `metadata.question`; otherwise the trace's `input` is used.
+
+A malformed `documents` array (on a retrieval span) or `contexts` value is a 422. The judge
+sees at most 8,000 characters of each passage.
+
+Every new project starts with four RAG evaluators, and more can be added in the dashboard
+(Evaluations → New evaluator → RAG):
+
+| Evaluator | What it checks | Score |
+|---|---|---|
+| `rag-groundedness` | Is every claim in the `output` supported by the passages? (hallucination) | LLM judge, 0–1 |
+| `rag-context-relevance` | Did retrieval find passages that help answer the question? | share of passages the judge marks relevant |
+| `rag-answer-relevance` | Does the `output` address the question? | LLM judge, 0–1 |
+| `rag-citations` | Does the `output` cite `[n]` markers, each pointing at a retrieved passage? | free, pass / fail |
+
+RAG evaluators are only queued for traces that carry passages, so other traces are unaffected.
+If one does run on a trace without passages, it settles as `skipped`, not failed.
 
 ## Cost
 
@@ -143,7 +171,11 @@ Example 422 (a span names a parent that is not in the request):
 when the worker has run them (`/projects/<projectId>/traces/<id>`).
 
 Which evaluators run: every active evaluator of the key's project that is either unscoped
-or scoped to this trace's `name`.
+or scoped to this trace's `name`; RAG evaluators only when the trace carries passages.
+
+Each project may make 200 LLM-judge calls per UTC day (assertions are free and unlimited).
+Beyond that, judge runs settle as `skipped` with the reason "daily LLM-judge limit", and
+resume the next day.
 
 Requests are not idempotent: sending the same body twice stores two traces.
 
@@ -202,3 +234,41 @@ curl -sS -X POST "$BASE_URL/api/v1/traces" \
   -H "Content-Type: application/json" \
   -d '{"name":"summarize","input":"Long text...","output":"Short summary.","model":"gemini-3.8-flash","promptTokens":1200,"completionTokens":80,"latencyMs":950}'
 ```
+
+## Example: a RAG answer
+
+```bash
+curl -sS -X POST "$BASE_URL/api/v1/traces" \
+  -H "Authorization: Bearer $EVAL_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<'RAGJSON'
+{
+  "name": "support.answer",
+  "input": "How long do refunds take?",
+  "output": "Refunds are processed within 5 business days [1].",
+  "model": "gemini-3.8-flash",
+  "latencyMs": 1430,
+  "metadata": { "question": "How long do refunds take?" },
+  "spans": [
+    {
+      "name": "search", "kind": "retrieval", "model": "gemini-embedding-001",
+      "latencyMs": 120, "promptTokens": 12,
+      "metadata": {
+        "documents": [
+          { "id": "kb-17", "source": "billing.md", "score": 0.83, "content": "Refunds are processed within 5 business days of approval." },
+          { "id": "kb-04", "source": "about.md", "score": 0.41, "content": "Our office is closed on public holidays." }
+        ]
+      }
+    },
+    {
+      "name": "answer", "kind": "llm", "model": "gemini-3.8-flash",
+      "latencyMs": 1300, "promptTokens": 900, "completionTokens": 60
+    }
+  ]
+}
+RAGJSON
+```
+
+The four RAG evaluators run on it. The second passage doesn't help answer the question, so
+context relevance should mark it not relevant; the citations check passes, because `[1]`
+points at a retrieved passage.

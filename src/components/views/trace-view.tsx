@@ -43,6 +43,31 @@ const STATE_BADGE = {
   skipped: { variant: "outline", label: "skipped" },
 } as const;
 
+/** The retrieved passages a RAG trace carried: what the RAG evaluators judged against. */
+function PassagesCard({ passages }: { passages: { content: string; source?: string }[] }) {
+  return (
+    <Card className="gap-3 py-4">
+      <CardContent className="px-4">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <span className="text-sm font-medium">Retrieved passages</span>
+          <span className="text-xs text-muted-foreground">{passages.length} · shown to the RAG evaluators as [1]…[{passages.length}]</span>
+        </div>
+        <ol className="space-y-2">
+          {passages.map((p, i) => (
+            <li key={i} className="flex gap-3 rounded-md bg-muted/50 p-3 text-sm">
+              <span className="font-mono text-xs font-semibold text-primary">[{i + 1}]</span>
+              <div className="min-w-0">
+                {p.source && <div className="mb-0.5 font-mono text-[11px] text-muted-foreground">{p.source}</div>}
+                <p className="line-clamp-4 whitespace-pre-line">{p.content}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
+  );
+}
+
 function EvalCard({ e }: { e: TraceDetail["evals"][number] }) {
   const state = evalState(e);
   const b = STATE_BADGE[state];
@@ -57,7 +82,7 @@ function EvalCard({ e }: { e: TraceDetail["evals"][number] }) {
               <Badge variant={b.variant}>{b.label}</Badge>
             </div>
             <div className="mt-0.5 text-xs text-muted-foreground">
-              {e.type === "llm_judge" ? "LLM judge" : `assertion${e.rule ? ` · ${e.rule}` : ""}`}
+              {e.label.kind}{e.label.model && ` · ${e.label.model}`}
               {e.attempts > 1 && ` · ${e.attempts} attempts`}
             </div>
           </div>
@@ -145,6 +170,7 @@ export function TraceView({ t, ctx }: { t: TraceDetail; ctx: ViewContext }) {
             <TextPanel title="Input" text={t.input} />
             <TextPanel title="Output" text={t.output} />
           </div>
+          {!hasCitations && t.passages && <PassagesCard passages={t.passages} />}
         </TabsContent>
 
         <TabsContent value="spans" className="mt-4">
