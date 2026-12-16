@@ -9,7 +9,9 @@ export function parseTraceFilters(sp: Record<string, string | string[] | undefin
     return (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
   };
   const result = one("result");
+  const experiment = one("experiment");
   return {
+    ...(experiment && /^[a-z0-9]{10,40}$/.test(experiment) && { experiment }),
     q: one("q")?.slice(0, 200),
     model: one("model")?.slice(0, 200),
     result: RESULTS.includes(result as TraceResultFilter) ? (result as TraceResultFilter) : undefined,

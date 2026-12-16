@@ -52,6 +52,8 @@ export const TraceInput = z
     status: z.string().optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
     spans: z.array(SpanInput).max(MAX_SPANS).optional(),
+    /** Set by the CI gate CLI: this trace answers one case of a gate experiment. */
+    experiment: z.object({ id: z.string().min(1), caseKey: z.string().min(1).max(80) }).optional(),
   })
   .superRefine((t, ctx) => {
     const spans = t.spans ?? [];

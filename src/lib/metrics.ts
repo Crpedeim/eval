@@ -66,7 +66,7 @@ export async function timeSeries(projectId: string, days = 14, until: Date = now
     from buckets b
     left join "Trace" t
       on date_trunc('day', t."createdAt") = b.bucket
-     and t."projectId" = ${projectId}
+     and t."projectId" = ${projectId} and t."experimentId" is null
      and t."createdAt" <= ${until}
     group by b.bucket
     order by b.bucket asc
@@ -94,7 +94,7 @@ export async function evalSummary(projectId: string, days = 14, until: Date = no
     from "EvalRun" er
     join "Evaluator" e on e.id = er."evaluatorId"
     join "Trace" t     on t.id = er."traceId"
-    where t."projectId" = ${projectId}
+    where t."projectId" = ${projectId} and t."experimentId" is null
       and er."createdAt" >  ${until}::timestamptz - make_interval(days => ${days})
       and er."createdAt" <= ${until}
     group by e.name, e.type
@@ -111,7 +111,7 @@ export async function latencyStats(projectId: string, days = 14, until: Date = n
       percentile_cont(0.99) within group (order by "latencyMs")::float8 as "p99",
       max("latencyMs")::int                                            as "maxMs"
     from "Trace"
-    where "projectId" = ${projectId}
+    where "projectId" = ${projectId} and "experimentId" is null
       and "latencyMs" is not null
       and "createdAt" >  ${until}::timestamptz - make_interval(days => ${days})
       and "createdAt" <= ${until}
@@ -138,7 +138,7 @@ export async function latencyDaily(projectId: string, days = 14, until: Date = n
     from buckets b
     left join "Trace" t
       on date_trunc('day', t."createdAt") = b.bucket
-     and t."projectId" = ${projectId}
+     and t."projectId" = ${projectId} and t."experimentId" is null
      and t."latencyMs" is not null
      and t."createdAt" <= ${until}
     group by b.bucket
@@ -156,7 +156,7 @@ export async function retryHealth(projectId: string, days = 14, until: Date = no
       count(*) filter (where er.error like '%dead-lettered%')::int as "deadLettered"
     from "EvalRun" er
     join "Trace" t on t.id = er."traceId"
-    where t."projectId" = ${projectId}
+    where t."projectId" = ${projectId} and t."experimentId" is null
       and er."createdAt" >  ${until}::timestamptz - make_interval(days => ${days})
       and er."createdAt" <= ${until}
   `;
@@ -176,7 +176,7 @@ export async function evalTrend(projectId: string, days = 14, until: Date = now(
     from "EvalRun" er
     join "Evaluator" e on e.id = er."evaluatorId"
     join "Trace" t     on t.id = er."traceId"
-    where t."projectId" = ${projectId}
+    where t."projectId" = ${projectId} and t."experimentId" is null
       and er."createdAt" >  ${until}::timestamptz - make_interval(days => ${days})
       and er."createdAt" <= ${until}
     group by 1, 2
@@ -210,7 +210,7 @@ export async function recentEvalFailures(projectId: string, limit = 8, until: Da
     from "EvalRun" er
     join "Evaluator" e on e.id = er."evaluatorId"
     join "Trace" t     on t.id = er."traceId"
-    where t."projectId" = ${projectId}
+    where t."projectId" = ${projectId} and t."experimentId" is null
       and er."updatedAt" <= ${until}
       and ((er.status = 'done' and er.passed = false) or er.status = 'failed')
     order by er."updatedAt" desc
@@ -237,24 +237,24 @@ export async function projectSummaries(projectIds: string[], days = 7): Promise<
     db.$queryRaw<ProjectSummary[]>`
       select
         p.id as "projectId",
-        (select count(*)::int from "Trace" t where t."projectId" = p.id and t."createdAt" > now() - make_interval(days => ${days})) as "traces",
-        (select coalesce(sum(t."costUsd"), 0)::float8 from "Trace" t where t."projectId" = p.id and t."createdAt" > now() - make_interval(days => ${days})) as "costUsd",
+        (select count(*)::int from "Trace" t where t."projectId" = p.id and t."experimentId" is null and t."createdAt" > now() - make_interval(days => ${days})) as "traces",
+        (select coalesce(sum(t."costUsd"), 0)::float8 from "Trace" t where t."projectId" = p.id and t."experimentId" is null and t."createdAt" > now() - make_interval(days => ${days})) as "costUsd",
         ev.settled as "evalRuns",
         case when ev.settled = 0 then null else ev.passed::float8 / ev.settled end as "passRate",
-        (select max(t."createdAt") from "Trace" t where t."projectId" = p.id) as "lastTraceAt"
+        (select max(t."createdAt") from "Trace" t where t."projectId" = p.id and t."experimentId" is null) as "lastTraceAt"
       from "Project" p
       cross join lateral (
         select count(*) filter (where er.status = 'done')::int as settled,
                count(*) filter (where er.status = 'done' and er.passed)::int as passed
         from "EvalRun" er join "Trace" t on t.id = er."traceId"
-        where t."projectId" = p.id and er."createdAt" > now() - make_interval(days => ${days})
+        where t."projectId" = p.id and t."experimentId" is null and er."createdAt" > now() - make_interval(days => ${days})
       ) ev
       where p.id = any(${projectIds}::text[])
     `,
     db.$queryRaw<{ projectId: string; bucket: string; traces: number }[]>`
       select t."projectId" as "projectId", to_char(date_trunc('day', t."createdAt"), 'YYYY-MM-DD') as "bucket", count(*)::int as "traces"
       from "Trace" t
-      where t."projectId" = any(${projectIds}::text[])
+      where t."projectId" = any(${projectIds}::text[]) and t."experimentId" is null
         and t."createdAt" > date_trunc('day', now()) - make_interval(days => 13)
       group by 1, 2
     `,
@@ -264,7 +264,7 @@ export async function projectSummaries(projectIds: string[], days = 7): Promise<
 
 /** Newest trace time in a project (null if empty). */
 export async function latestTraceAt(projectId: string): Promise<Date | null> {
-  const r = await db.trace.findFirst({ where: { projectId }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
+  const r = await db.trace.findFirst({ where: { projectId, experimentId: null }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
   return r?.createdAt ?? null;
 }
 
@@ -303,7 +303,7 @@ export async function ragSpanStats(projectId: string, days = 14, until: Date = n
       avg(s."costUsd")::float8                                                       as "avgCostUsd"
     from "Span" s
     join "Trace" t on t.id = s."traceId"
-    where t."projectId" = ${projectId}
+    where t."projectId" = ${projectId} and t."experimentId" is null
       and t.name = 'rag.answer'
       and t."createdAt" >  ${until}::timestamptz - make_interval(days => ${days})
       and t."createdAt" <= ${until}
@@ -323,7 +323,7 @@ export async function ragRequestStats(projectId: string, days = 14, until: Date 
       percentile_cont(0.95) within group (order by t."latencyMs")::float8    as "p95"
     from "Trace" t
     join lateral (select sum("costUsd") as cost from "Span" where "traceId" = t.id) sp on true
-    where t."projectId" = ${projectId}
+    where t."projectId" = ${projectId} and t."experimentId" is null
       and t.name = 'rag.answer'
       and t."createdAt" >  ${until}::timestamptz - make_interval(days => ${days})
       and t."createdAt" <= ${until}

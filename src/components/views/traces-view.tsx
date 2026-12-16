@@ -23,8 +23,8 @@ const RESULTS = [
 
 export function TracesView({ data, filters, ctx }: { data: ProjectTraces; filters: TraceFilters; ctx: ViewContext }) {
   const base = `${ctx.basePath}/traces`;
-  const href = (over: Partial<Record<"q" | "model" | "result" | "page", string | undefined>>) => {
-    const merged = { q: filters.q, model: filters.model, result: filters.result, page: undefined, ...over };
+  const href = (over: Partial<Record<"q" | "model" | "result" | "page" | "experiment", string | undefined>>) => {
+    const merged = { q: filters.q, model: filters.model, result: filters.result, experiment: filters.experiment, page: undefined, ...over };
     const qs = new URLSearchParams(Object.entries(merged).filter(([, v]) => v) as [string, string][]).toString();
     return qs ? `${base}?${qs}` : base;
   };
@@ -34,6 +34,13 @@ export function TracesView({ data, filters, ctx }: { data: ProjectTraces; filter
   return (
     <>
       <PageHeader title="Traces" description={`${fmtInt(data.total)} trace${data.total === 1 ? "" : "s"}${filtered ? " match these filters" : ""}`} />
+      {filters.experiment && (
+        <p className="mb-4 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+          Showing the traces of CI gate run <span className="font-mono">{filters.experiment}</span>. Gate runs are kept out of
+          production metrics.{" "}
+          <a href={href({ experiment: undefined })} className="font-medium text-primary underline-offset-4 hover:underline">Show production traces</a>
+        </p>
+      )}
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <form action={base} className="relative w-full lg:max-w-xs">
@@ -41,6 +48,7 @@ export function TracesView({ data, filters, ctx }: { data: ProjectTraces; filter
           <Input name="q" defaultValue={filters.q} placeholder="Search name or trace id" className="pl-8" />
           {filters.model && <input type="hidden" name="model" value={filters.model} />}
           {filters.result && <input type="hidden" name="result" value={filters.result} />}
+          {filters.experiment && <input type="hidden" name="experiment" value={filters.experiment} />}
         </form>
         <SegmentedLinks value={filters.result ?? ""} items={RESULTS.map((r) => ({ ...r, href: href({ result: r.value || undefined }) }))} />
         <DropdownMenu>

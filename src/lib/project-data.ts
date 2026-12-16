@@ -82,7 +82,11 @@ export type ProjectOverview = Awaited<ReturnType<typeof projectOverview>>;
 // ---- traces -----------------------------------------------------------------------------
 
 export type TraceResultFilter = "pass" | "fail" | "error" | "pending";
-export type TraceFilters = { q?: string; model?: string; result?: TraceResultFilter; page?: number; perPage?: number };
+export type TraceFilters = {
+  q?: string; model?: string; result?: TraceResultFilter; page?: number; perPage?: number;
+  /** A CI gate experiment's traces instead of production traffic. */
+  experiment?: string;
+};
 
 const RESULT_WHERE: Record<TraceResultFilter, Prisma.TraceWhereInput> = {
   // every evaluation ran and passed
@@ -102,6 +106,7 @@ export async function projectTraces(projectId: string, f: TraceFilters = {}) {
   const q = f.q?.trim();
   const where: Prisma.TraceWhereInput = {
     projectId,
+    experimentId: f.experiment ?? null,
     ...(f.model ? { model: f.model } : {}),
     ...(f.result ? RESULT_WHERE[f.result] : {}),
     ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { id: q }] } : {}),
@@ -123,7 +128,7 @@ export async function projectTraces(projectId: string, f: TraceFilters = {}) {
       },
     }),
     db.trace.count({ where }),
-    db.trace.findMany({ where: { projectId }, select: { model: true }, distinct: ["model"], orderBy: { model: "asc" } }),
+    db.trace.findMany({ where: { projectId, experimentId: f.experiment ?? null }, select: { model: true }, distinct: ["model"], orderBy: { model: "asc" } }),
   ]);
   return plain({
     page,

@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
 
 /**
@@ -41,4 +42,37 @@ export async function judgeUsageToday(projectId: string): Promise<{ used: number
     select "calls" from "JudgeUsage"
     where "projectId" = ${projectId} and "day" = (now() at time zone 'utc')::date`;
   return { used: rows[0]?.calls ?? 0, limit: isJudgeLimitExempt(projectId) ? null : judgeDailyLimit() };
+}
+
+/**
+ * CI gate runs have their own daily budget (CI_JUDGE_DAILY_LIMIT, default 600), reserved in
+ * full when an experiment is created, so a run either has all its judge calls or doesn't start.
+ */
+export function ciJudgeDailyLimit(): number {
+  const v = Number(process.env.CI_JUDGE_DAILY_LIMIT ?? 600);
+  return Number.isFinite(v) && v >= 0 ? Math.floor(v) : 600;
+}
+
+/**
+ * Reserve n CI judge calls for today, all or nothing, inside the caller's transaction (so a
+ * rolled-back experiment gives them back). Returns ok, or the remaining budget.
+ */
+export async function reserveCiJudgeCalls(
+  tx: Prisma.TransactionClient, projectId: string, n: number
+): Promise<{ ok: true } | { ok: false; remaining: number; limit: number }> {
+  if (n <= 0) return { ok: true };
+  const limit = isJudgeLimitExempt(projectId) ? 2_147_483_647 : ciJudgeDailyLimit();
+  if (n <= limit) {
+    const rows = await tx.$queryRaw<{ ciCalls: number }[]>`
+      insert into "JudgeUsage" ("projectId", "day", "calls", "ciCalls")
+      values (${projectId}, (now() at time zone 'utc')::date, 0, ${n})
+      on conflict ("projectId", "day") do update set "ciCalls" = "JudgeUsage"."ciCalls" + ${n}
+        where "JudgeUsage"."ciCalls" + ${n} <= ${limit}
+      returning "ciCalls"`;
+    if (rows.length > 0) return { ok: true };
+  }
+  const used = await tx.$queryRaw<{ ciCalls: number }[]>`
+    select "ciCalls" from "JudgeUsage"
+    where "projectId" = ${projectId} and "day" = (now() at time zone 'utc')::date`;
+  return { ok: false, remaining: Math.max(0, limit - (used[0]?.ciCalls ?? 0)), limit };
 }

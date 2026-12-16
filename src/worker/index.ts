@@ -1,7 +1,9 @@
 import "dotenv/config";
 import {
-  getBoss, EVAL_QUEUE, EVAL_DLQ, INGEST_QUEUE, INGEST_DLQ, RAG_EVAL_QUEUE, RAG_EVAL_DLQ,
+  getBoss, EVAL_QUEUE, EVAL_DLQ, INGEST_QUEUE, INGEST_DLQ, RAG_EVAL_QUEUE, RAG_EVAL_DLQ, SCORE_QUEUE, SCORE_DLQ,
 } from "../lib/queue";
+import { onEvalSettled, openSealedExperiments, sweepExperiments, type ScoreJobData } from "../lib/gate/experiments";
+import { failScoring, scoreExperiment } from "../lib/gate/score";
 import { db } from "../lib/db";
 import type { EvalJobData } from "../lib/enqueue-evals";
 import { evaluateTrace } from "../lib/evaluators/run";
@@ -15,6 +17,16 @@ import {
 
 
 import { classify, PermanentError } from "../lib/errors";
+
+/** A run settled: if its trace belongs to a gate experiment, that may complete it. */
+async function settled(traceId: string) {
+  try {
+    await onEvalSettled(traceId);
+  } catch (e) {
+    // Not fatal: the next settle, the seal or the sweeper gets another chance.
+    log.warn("gate.completion_check_failed", { traceId, error: e instanceof Error ? e.message : String(e) });
+  }
+}
 
 async function handleJob(data: EvalJobData) {
   const { traceId, evaluatorId } = data;
@@ -54,6 +66,7 @@ async function handleJob(data: EvalJobData) {
       score: result.score, passed: result.passed, attempt, durationMs,
       ...(usage && { model: usage.model, tokens: usage.promptTokens + usage.completionTokens, costUsd: usage.costUsd }),
     });
+    await settled(traceId);
   } catch (raw) {
     if (raw instanceof SkipEvaluation) {
       await db.evalRun.updateMany({
@@ -61,6 +74,7 @@ async function handleJob(data: EvalJobData) {
         data: { status: "skipped", score: null, passed: null, reasoning: raw.message, error: null },
       });
       log.info("eval.not_applicable", { traceId, evaluatorId, attempt, reason: raw.message });
+      await settled(traceId);
       return;
     }
     const err = classify(raw);
@@ -72,6 +86,7 @@ async function handleJob(data: EvalJobData) {
         data: { status: "failed", error: `permanent: ${err.message}` },
       });
       log.warn("eval.permanent_fail", { traceId, evaluatorId, attempt, durationMs, error: err.message });
+      await settled(traceId);
       return;
     }
 
@@ -108,7 +123,20 @@ await boss.work<EvalJobData>(EVAL_DLQ, { batchSize: 1 }, async (jobs) => {
     });
 
         log.error("eval.dead_lettered", { traceId, evaluatorId });
+    await settled(traceId);
   });
+
+  // CI gate: compute an experiment's verdict once all its evaluations settled.
+  await boss.work<ScoreJobData>(SCORE_QUEUE, { batchSize: 1, pollingIntervalSeconds: 2 },
+    async (jobs) => scoreExperiment(jobs[0].data.experimentId));
+  await boss.work<ScoreJobData>(SCORE_DLQ, { batchSize: 1 },
+    async (jobs) => failScoring(jobs[0].data.experimentId, "exhausted retries (dead-lettered)"));
+
+  // Fail gate experiments past their deadline, so a CI never waits on a lost job forever.
+  const sweep = () => sweepExperiments().catch((e) =>
+    log.warn("gate.sweep_failed", { error: e instanceof Error ? e.message : String(e) }));
+  await sweep();
+  setInterval(sweep, 60_000).unref();
 
   // RAG queues — batchSize 1 for the same failure-isolation reason as eval-run.
   await boss.work<IngestJobData>(INGEST_QUEUE, { batchSize: 1, pollingIntervalSeconds: 2 },
@@ -148,15 +176,18 @@ await boss.work<EvalJobData>(EVAL_DLQ, { batchSize: 1 }, async (jobs) => {
     const maxMs = Number(process.env.WORKER_MAX_SECONDS ?? 480) * 1000;
     const started = Date.now();
     let idleSince: number | null = null;
-    const queues = [EVAL_QUEUE, EVAL_DLQ, INGEST_QUEUE, INGEST_DLQ, RAG_EVAL_QUEUE, RAG_EVAL_DLQ];
+    const queues = [EVAL_QUEUE, EVAL_DLQ, INGEST_QUEUE, INGEST_DLQ, RAG_EVAL_QUEUE, RAG_EVAL_DLQ, SCORE_QUEUE, SCORE_DLQ];
     const timer = setInterval(async () => {
       try {
         const [{ n }] = await db.$queryRaw<{ n: number }[]>`
           select count(*)::int as n from pgboss.job
           where name = any(${queues}::text[])
             and (state = 'active' or (state in ('created', 'retry') and start_after <= now()))`;
+        // A gate run being judged (e.g. waiting on a retry's backoff) keeps the worker up too,
+        // so a CI isn't left waiting for the next scheduled drain.
+        const open = n > 0 ? 0 : await openSealedExperiments();
         const now = Date.now();
-        idleSince = n > 0 ? null : (idleSince ?? now);
+        idleSince = n + open > 0 ? null : (idleSince ?? now);
         if (idleSince !== null && now - idleSince >= idleExitMs) {
           clearInterval(timer);
           await stop("drained", { ranMs: now - started });

@@ -3,7 +3,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { authenticateApiKey } from "@/lib/authenticate-request";
 import { getBoss } from "@/lib/queue";
-import { createEvalRunsAndEnqueue } from "@/lib/enqueue-evals";
+import { createEvalRunsAndEnqueue, enqueueEvalRuns } from "@/lib/enqueue-evals";
+import { experimentCase, GateError } from "@/lib/gate/experiments";
 import { ragContext } from "@/lib/evaluators/context";
 import { log } from "@/lib/logger";
 import { TraceInput, spanCostUsd, traceCostUsd } from "@/lib/trace-input";
@@ -29,6 +30,27 @@ export async function POST(req: NextRequest) {
   }
 
   const d = parsed.data;
+
+  // A gate run's trace: one case of an experiment. Only the gate's evaluators run on it, and
+  // the case's reference answer is attached for correctness judges.
+  let gate: Awaited<ReturnType<typeof experimentCase>> | null = null;
+  if (d.experiment) {
+    try {
+      gate = await experimentCase(auth.project.id, d.experiment);
+    } catch (e) {
+      if (e instanceof GateError) return NextResponse.json({ error: e.message }, { status: e.status });
+      throw e;
+    }
+    const dup = await db.trace.findFirst({
+      where: { experimentId: gate.experimentId, caseKey: gate.caseKey, repeatIndex: 0 },
+      select: { id: true },
+    });
+    if (dup) return NextResponse.json({ id: dup.id, duplicate: true }, { status: 200 });
+  }
+  const metadata = gate
+    ? { ...(d.metadata ?? {}), caseKey: gate.caseKey, ...(gate.expected != null && d.metadata?.reference === undefined && { reference: gate.expected }) }
+    : d.metadata;
+
   // Cost is computed here from tokens and the price table; a client-sent cost is never used.
   const costUsd = traceCostUsd(d);
   const now = new Date();
@@ -53,7 +75,8 @@ export async function POST(req: NextRequest) {
           costUsd,
           latencyMs: d.latencyMs,
           status: d.status ?? "ok",
-          ...(d.metadata ? { metadata: d.metadata as Prisma.InputJsonValue } : {}),
+          ...(metadata ? { metadata: metadata as Prisma.InputJsonValue } : {}),
+          ...(gate ? { experimentId: gate.experimentId, caseKey: gate.caseKey, repeatIndex: 0 } : {}),
           ...(d.spans?.length
             ? {
                 spans: {
@@ -81,7 +104,9 @@ export async function POST(req: NextRequest) {
         { input: d.input, metadata: d.metadata ?? null },
         (d.spans ?? []).map((s) => ({ kind: s.kind ?? null, metadata: s.metadata ?? null }))
       ) !== null;
-      const enqueued = await createEvalRunsAndEnqueue(tx, trace.id, auth.project.id, d.name, hasPassages);
+      const enqueued = gate
+        ? await enqueueEvalRuns(tx, auth.project.id, gate.evaluators.map((g) => ({ traceId: trace.id, evaluatorId: g.id, configHash: g.configHash })))
+        : await createEvalRunsAndEnqueue(tx, trace.id, auth.project.id, d.name, hasPassages);
 
       if (simulateFailure) {
         throw new Error("simulated crash after writes, before commit");
@@ -92,6 +117,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 202 });
   } catch (e) {
+    if (gate && (e as { code?: string }).code === "P2002") {
+      // Two concurrent posts of the same case: the unique index let the other one win.
+      const t = await db.trace.findFirst({ where: { experimentId: gate.experimentId, caseKey: gate.caseKey, repeatIndex: 0 }, select: { id: true } });
+      if (t) return NextResponse.json({ id: t.id, duplicate: true }, { status: 200 });
+    }
     log.error("trace.ingest_failed", { projectId: auth.project.id, error: e instanceof Error ? e.message : String(e) });
     return NextResponse.json({ error: "internal error" }, { status: 500 });
   }

@@ -27,7 +27,7 @@ export async function evaluateTrace(evaluator: EvaluatorRow, traceId: string): P
 
   const trace = await db.trace.findUnique({
     where: { id: traceId },
-    select: { projectId: true, input: true, output: true, model: true, metadata: true },
+    select: { projectId: true, input: true, output: true, model: true, metadata: true, experimentId: true },
   });
   if (!trace) throw new PermanentError(`trace ${traceId} not found`);
   if (trace.projectId !== evaluator.projectId) throw new PermanentError("trace and evaluator are in different projects");
@@ -43,7 +43,8 @@ export async function evaluateTrace(evaluator: EvaluatorRow, traceId: string): P
     if (!rag) throw new SkipEvaluation(NO_PASSAGES);
   }
 
-  if (impl.callsModel(config) && !(await reserveJudgeCall(evaluator.projectId))) {
+  // A gate experiment reserved all its judge calls up front (CI budget), so its runs skip this.
+  if (impl.callsModel(config) && !trace.experimentId && !(await reserveJudgeCall(evaluator.projectId))) {
     throw new SkipEvaluation(LIMIT_REACHED);
   }
 

@@ -95,6 +95,7 @@ function matchingTraces(projectId: string, e: Pick<ValidEvaluator, "traceName" |
   return db.trace.findMany({
     where: {
       projectId,
+      experimentId: null, // gate runs are judged only by their gate's evaluators
       ...(e.traceName && { name: e.traceName }),
       ...(e.needsRag && { spans: { some: { kind: "retrieval" } } }),
     },
@@ -192,7 +193,7 @@ export async function testEvaluator(projectId: string, input: unknown, traceId: 
 /** Traces to offer in the test picker: recent ones of the project, newest first. */
 export async function testTraceChoices(projectId: string) {
   const traces = await db.trace.findMany({
-    where: { projectId },
+    where: { projectId, experimentId: null },
     orderBy: { createdAt: "desc" },
     take: TEST_TRACE_CHOICES,
     select: { id: true, name: true, createdAt: true, output: true, spans: { where: { kind: "retrieval" }, select: { id: true }, take: 1 } },

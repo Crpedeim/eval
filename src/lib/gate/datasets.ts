@@ -8,11 +8,13 @@ import { datasetHash, type DatasetCaseInput } from "./config";
  */
 export async function createDatasetVersion(projectId: string, name: string, cases: DatasetCaseInput[]) {
   const contentHash = datasetHash(cases);
-  const dataset = await db.dataset.upsert({
-    where: { projectId_name: { projectId, name } },
-    update: {},
-    create: { projectId, name },
-  });
+  const where = { projectId_name: { projectId, name } };
+  // Two first-time posts can race the upsert's insert; the loser reads the winner's row.
+  const dataset = await db.dataset.upsert({ where, update: {}, create: { projectId, name } })
+    .catch((e) => {
+      if ((e as { code?: string }).code === "P2002") return db.dataset.findUniqueOrThrow({ where });
+      throw e;
+    });
   const existing = await db.datasetVersion.findUnique({
     where: { datasetId_contentHash: { datasetId: dataset.id, contentHash } },
   });

@@ -51,7 +51,7 @@ export async function createEvalRunsAndEnqueue(
 export async function enqueueEvalRuns(
   tx: Prisma.TransactionClient,
   projectId: string,
-  pairs: { traceId: string; evaluatorId: string }[]
+  pairs: { traceId: string; evaluatorId: string; configHash?: string }[]
 ) {
   if (pairs.length === 0) return 0;
   const created = await tx.evalRun.createManyAndReturn({
