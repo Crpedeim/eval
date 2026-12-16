@@ -449,3 +449,92 @@ Checked:
 
 - Not checked by me: the dashboard's evaluator dialog on the live site (needs your GitHub
   sign-in); the same code was exercised locally above.
+
+---
+
+# CI gate, Phase 1: benchmark every push (2026-12-16)
+
+Goal: when a change to an LLM app is pushed, run the real app over a dataset and pass or fail
+the push. Plan and roadmap: `docs/CI_GATE_PLAN.md`. Contract: `docs/CI_GATE.md`.
+
+Agreed:
+- the gate runs the user's real app, not a prompt file;
+- Phase 1 uses thresholds (minimum pass rate, maximum drop vs the last passing default-branch
+  run), and Phase 2 brings the paired statistics;
+- gate runs have a separate CI judge budget, reserved up front.
+
+Done (branch `claude/eval-gate`):
+1. **Schema.** `Dataset`, `DatasetVersion` (immutable, content hash), `DatasetCase`,
+   `Experiment`, `DrainRequest`. `Trace` gains `experimentId`, `caseKey` and `repeatIndex`
+   (unique together). `EvalRun` gains `configHash`, and `JudgeUsage` gains `ciCalls`.
+2. **API.**
+   - `POST /api/v1/datasets/versions` is idempotent by content.
+   - `POST /api/v1/experiments`: idempotency key over dataset version, sha, gate and evaluator
+     hashes; all-or-nothing CI budget reservation; at most 2 runs in progress.
+   - `POST /api/v1/experiments/:id/seal`, and `GET /api/v1/experiments/:id`.
+   - `POST /api/v1/traces` with `experiment: {id, caseKey}`: only the gate's evaluators are
+     queued, the reference answer is attached, and duplicates return the first trace.
+3. **Worker.**
+   - After each settle, settled runs are counted with a query; `sealed → scoring` is claimed
+     with a conditional update, and the score job is queued in the same transaction.
+   - Threshold scoring is pure (`src/lib/gate/threshold.ts`) and pairs cases with the baseline.
+   - A sweeper fails runs past their deadline.
+   - Judge calls are skipped for app-error cases.
+   - 4 evaluations run at a time (`localConcurrency`).
+4. **Drain trigger.** Sealing starts the Cloud Run `eval-drain` job through the Jobs API with
+   the runtime identity, debounced to once per 30 s. The drain worker doesn't idle-exit while
+   a gate run is being judged.
+5. **CLI** `cli/evalgate.ts`:
+   - runs the command per case (stdin in, text or JSON out, bounded concurrency, per-case
+     timeout);
+   - posts traces, seals, polls;
+   - prints per-evaluator results and the regressed cases with links;
+   - exits 0 / 1 / 2.
+6. **Sample app** `examples/helpcenter-app` and `scripts/gate-demo.ts`:
+   - a keyword/IDF retriever, Flash at temperature 0, 16 fictional articles, 40 cases with
+     reference answers (35 answerable, 5 not covered);
+   - the demo script runs the CLI with a temporary API key, and deletes the key afterwards.
+
+Checked:
+- **Tests:** 105 pass against the bench branch, including 7 new unit and 6 new integration
+  tests:
+  - versions are content-addressed (also under concurrent first posts);
+  - 3 concurrent creates against a remaining budget of 7 (5 needed each) → exactly 1 created,
+    2 refused with 429, and `ciCalls` = 5;
+  - a re-run reserves nothing;
+  - another project's key gets 404 on a tagged trace; a duplicate case returns the same trace;
+  - seal with 4 missing cases → 409 listing them;
+  - 20 concurrent completion checks → 1 claim and 1 score job;
+  - a 40-point drop fails, and the regressed keys are listed;
+  - the crashed case fails every evaluator;
+  - gate traces are absent from the trace list;
+  - the sweeper fails an overdue run, and a retry of the same commit starts fresh.
+- **Build and lint:** `next build` succeeds and lint is clean.
+- **Local (bench):**
+  - v1 passed. One evaluation at a time it took 15.8 min end to end, which is why the worker
+    now runs 4 at once; after that, runs took 226–247 s.
+  - v1-reworded passed (correctness 1.00 → 0.97, within the 5-point drop).
+  - Removing the "answer only from the passages" instruction did **not** change behaviour:
+    Flash still declined all 5 unanswerable questions, and the gate passed it. Kept as
+    `v1-no-guard`.
+  - Cutting retrieval to the top passage failed (correctness 1.00 → 0.82, citations 0.95 →
+    0.85, exit 1).
+  - An unknown evaluator → exit 2 with the project's evaluator list. A command that crashes
+    on every case → exit 1, 40 app errors, no judge calls on them.
+- **Production** (revision `eval-web-00008`, same URL):
+  - migration `20261216100000_eval_gate` applied; row counts identical before and after
+    (traces 6,851, spans 1,111, evaluators 24, eval runs 19,078, projects 7, API keys 6,
+    documents 6, chunks 110);
+  - sealing reported "worker started" on every run;
+  - live results for the sample project "CI gate sample":
+
+  | Version | Verdict | Exit | App + posting | Seal → verdict | Judge calls | Judges | App |
+  |---|---|---|---|---|---|---|---|
+  | v1 on main | pass | 0 | 34 s | 113 s | 80 | $0.0972 | $0.0235 |
+  | v1-reworded | pass | 0 | 34 s | 196 s | 80 | $0.0887 | $0.0201 |
+  | v2-degraded (top-1 retrieval) | fail (correctness 1.00 → 0.85, citations 0.95 → 0.85; 10 regressions named) | 1 | 46 s | 204 s | 80 | $0.0929 | $0.0204 |
+
+  A re-run of v1-reworded reused the stored verdict: exit 0, no new run, and the CI budget
+  stayed at 240.
+- Not done in Phase 1, as planned: repeats and statistics, the judge cache, the GitHub Action
+  and PR comment, and a dashboard Experiments page.

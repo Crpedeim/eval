@@ -428,6 +428,69 @@ shown separately and never count toward pass rates.
 
 ---
 
+## CI gate: benchmark every push
+
+When a change to an LLM app is pushed, CI runs **the real app** over a fixed dataset. Each
+answer is sent as a trace and judged by evaluators the project picks. The push passes or fails
+against thresholds: a minimum pass rate per evaluator, and a maximum drop compared with the
+last passing run on the default branch. Contract: [docs/CI_GATE.md](docs/CI_GATE.md); roadmap:
+[docs/CI_GATE_PLAN.md](docs/CI_GATE_PLAN.md).
+
+```bash
+EVALGATE_API_KEY=… npx tsx cli/evalgate.ts run --url https://… --sha "$GITHUB_SHA" --ref "$GITHUB_REF_NAME" --default-branch main
+# exit 0 pass · 1 quality regression · 2 could not run (budget, timeout, API, an evaluation that failed to run)
+```
+
+- **Any app, any language.** The CLI runs the project's own command once per case: input on
+  stdin, answer on stdout, as plain text or JSON with trace fields. A RAG app prints its
+  retrieval span, so groundedness and citations are judged against what it actually
+  retrieved. A crash or timeout counts as a failed case.
+- **Datasets are immutable and content-addressed.** The same cases give the same version, so
+  a baseline measured on 40 cases is never compared with a candidate measured on 41.
+- **Only comparable baselines.** A baseline must be a *passing* run on the default branch, with
+  the same dataset version and the same evaluator config hash (type, config and concrete judge
+  model). One bad merge can't lower the bar, and a changed rubric is never mistaken for a
+  changed app.
+- **Pipeline guarantees.**
+  - Gate traces queue only the gate's evaluators, in the same transaction as the trace.
+  - Completion is counted with a query and claimed once (`sealed → scoring` by conditional
+    update, with the score job queued in that transaction). 20 concurrent claims gave
+    exactly one.
+  - A sweeper fails runs past their deadline, so CI never hangs on a lost job.
+  - Re-running the same commit returns the stored verdict at no cost.
+- **Cost.** Gate runs have their own judge budget (`CI_JUDGE_DAILY_LIMIT`, default 600 per
+  project per day). A run reserves all its judge calls up front, all or nothing: of 3
+  concurrent runs that didn't all fit, exactly one started. Gate traces stay out of the
+  dashboards' production metrics.
+- **No 15-minute wait.** Sealing a run starts the Cloud Run drain job immediately through the
+  Jobs API (debounced to once per 30 s), and the drain worker stays up while a gate run is
+  being judged.
+
+**Measured on the live site** with the sample app in [examples/helpcenter-app](examples/helpcenter-app):
+a help-center RAG app for a fictional note-taking product, 40 cases with reference answers,
+gated on groundedness, correctness, citations and non-empty output.
+
+| Version | What changed | Verdict | Exit | App + posting | Seal → verdict | Judge calls | Judges | App |
+|---|---|---|---|---|---|---|---|---|
+| v1 on `main` | baseline | pass | 0 | 34 s | 113 s | 80 | $0.0972 | $0.0235 |
+| v1-reworded (PR) | same instructions, other words | pass | 0 | 34 s | 196 s | 80 | $0.0887 | $0.0201 |
+| v2-degraded (PR) | retrieval cut from top 3 to top 1 | **fail**: correctness 1.00 → 0.85, citations 0.95 → 0.85 | 1 | 46 s | 204 s | 80 | $0.0929 | $0.0204 |
+| v1-reworded again | nothing (CI re-run) | pass, stored verdict reused | 0 | — | — | 0 new | — | — |
+
+The failing run named its 10 regressed case/evaluator pairs (e.g. `invoice-download`,
+`plan-free-limits`, `delete-account-recover`), all questions whose article had ranked 2nd or
+3rd. Groundedness stayed at 1.00: the degraded app said "not covered" rather than inventing
+answers.
+
+One honest non-result is kept in the sample app as `v1-no-guard`. Removing the "answer only
+from the passages / say you don't know" instruction **did not** degrade Flash: on bench it
+still declined all 5 unanswerable questions, and the gate passed it, correctly. What changes
+behaviour is the thing worth gating.
+
+Phase 1 uses thresholds. A fixed max-drop either fires on judge noise or misses small
+regressions, so Phase 2 replaces it with a paired test (exact McNemar on discordant cases,
+paired bootstrap, Holm), validated by A/A runs.
+
 ## RAG
 
 Document ingestion into pgvector, cited question answering, per-step tracing and a labelled

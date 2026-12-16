@@ -432,3 +432,31 @@ The worker is the only thing that costs money while the site is idle.
   runs settle as `skipped` without a model call.
 - **Tests:** 92 pass (bench branch). Production migration left every row count unchanged.
 - Same live URL; deployed as revision `eval-web-00007` of the existing service.
+
+---
+
+## 9. 2026-12-16: CI gate, Phase 1 **[ran]**
+
+- **What it does:** on each push, CI runs the real LLM app over a versioned dataset; each
+  answer becomes a trace, the project's chosen evaluators judge it, and the CLI exits 0 / 1 /
+  2 (pass / quality regression / could not run).
+- **Live demo of the gate** (40-case help-center RAG app):
+  - the baseline and a reworded prompt passed;
+  - cutting retrieval from top-3 to top-1 failed, with correctness 1.00 → 0.85 and citations
+    0.95 → 0.85, and the 10 regressed case/evaluator pairs named;
+  - each run took 80 judge calls, $0.0887–$0.0972 of judging, and 113–204 s from seal to
+    verdict;
+  - a CI re-run cost nothing (the stored verdict was reused).
+- **Correctness under concurrency:**
+  - the completion claim was made exactly once across 20 concurrent claims;
+  - the CI judge budget was reserved all or nothing (3 concurrent runs, budget for 1 → 1
+    started);
+  - idempotent re-runs, immutable content-addressed datasets;
+  - baselines only from passing default-branch runs with identical evaluator config hashes.
+- **Latency fix found by measuring:** judging one evaluation at a time took 15.8 min for a
+  160-evaluation run; with 4 concurrent workers per process the local runs took 226–247 s.
+- **Measured non-regression:** removing an "answer only from the passages" instruction did not
+  change Flash's behaviour (it still declined all 5 unanswerable questions), and the gate
+  passed it.
+- **Tests:** 105 pass (bench). Production migration left every row count unchanged; same URL,
+  revision `eval-web-00008`.
