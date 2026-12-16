@@ -50,6 +50,7 @@ model VerificationToken {
 
   @@id([identifier, token])
 }
+
 model Organization {
   id          String       @id @default(cuid())
   name        String
@@ -59,10 +60,10 @@ model Organization {
   projects    Project[]
 }
 
-enum Role { 
-  owner 
-  admin 
-  member 
+enum Role {
+  owner
+  admin
+  member
 }
 
 model Membership {
@@ -79,18 +80,20 @@ model Membership {
 }
 
 model Project {
-  id         String      @id @default(cuid())
-  orgId      String
-  name       String
-  createdAt  DateTime    @default(now())
-  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  apiKeys    ApiKey[]
-  traces     Trace[]
-  evaluators Evaluator[]
-  documents  Document[]
-  chunks     Chunk[]
-  ragEvals   RagEvalRun[]
-  judgeUsage JudgeUsage[]
+  id          String       @id @default(cuid())
+  orgId       String
+  name        String
+  createdAt   DateTime     @default(now())
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  apiKeys     ApiKey[]
+  traces      Trace[]
+  evaluators  Evaluator[]
+  documents   Document[]
+  chunks      Chunk[]
+  ragEvals    RagEvalRun[]
+  judgeUsage  JudgeUsage[]
+  datasets    Dataset[]
+  experiments Experiment[]
 
   @@index([orgId])
 }
@@ -99,7 +102,7 @@ model ApiKey {
   id         String    @id @default(cuid())
   projectId  String
   hashedKey  String    @unique
-  prefix     String    // non-secret, for lookup/display, e.g. "evp_live_ab12"
+  prefix     String // non-secret, for lookup/display, e.g. "evp_live_ab12"
   name       String?
   lastUsedAt DateTime?
   createdAt  DateTime  @default(now())
@@ -109,32 +112,38 @@ model ApiKey {
 }
 
 model Trace {
-  id               String    @id @default(cuid())
+  id               String        @id @default(cuid())
   projectId        String
   name             String
   input            String
   output           String
   model            String
-  promptTokens     Int       @default(0)
-  completionTokens Int       @default(0)
-  costUsd          Decimal   @default(0) @db.Decimal(12, 6)
+  promptTokens     Int           @default(0)
+  completionTokens Int           @default(0)
+  costUsd          Decimal       @default(0) @db.Decimal(12, 6)
   latencyMs        Int?
-  status           String    @default("ok")
+  status           String        @default("ok")
   metadata         Json?
-  createdAt        DateTime  @default(now())
-  project          Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt        DateTime      @default(now())
+  project          Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
   evalRuns         EvalRun[]
   spans            Span[]
   ragEvalItems     RagEvalItem[]
+  /// Set when the trace is one case of a CI gate experiment; null for production traces.
+  experimentId     String?
+  caseKey          String?
+  repeatIndex      Int?
+  experiment       Experiment?   @relation(fields: [experimentId], references: [id], onDelete: Cascade)
 
+  @@unique([experimentId, caseKey, repeatIndex])
   @@index([projectId, createdAt])
   @@index([projectId, model])
 }
 
-enum EvaluatorType { 
-  llm_judge 
-  assertion 
-} 
+enum EvaluatorType {
+  llm_judge
+  assertion
+}
 
 model Evaluator {
   id        String        @id @default(cuid())
@@ -157,6 +166,8 @@ model JudgeUsage {
   projectId String
   day       DateTime @db.Date
   calls     Int      @default(0)
+  /// Judge calls reserved by CI gate experiments (CI_JUDGE_DAILY_LIMIT), separate from `calls`.
+  ciCalls   Int      @default(0)
   project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@id([projectId, day])
@@ -173,25 +184,27 @@ enum EvalStatus {
 }
 
 model EvalRun {
-  id          String     @id @default(cuid())
-  traceId     String
-  evaluatorId String
-  status      EvalStatus @default(queued)
-  score       Float?
-  passed      Boolean?
-  reasoning   String?
-  attempts    Int        @default(0)
-  error       String?
+  id               String     @id @default(cuid())
+  traceId          String
+  evaluatorId      String
+  status           EvalStatus @default(queued)
+  score            Float?
+  passed           Boolean?
+  reasoning        String?
+  attempts         Int        @default(0)
+  error            String?
   /// Judge call usage (llm_judge only; null for assertions). Cost from the price table.
   model            String?
   promptTokens     Int?
   completionTokens Int?
   costUsd          Decimal?   @db.Decimal(14, 8)
   latencyMs        Int?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-  trace       Trace      @relation(fields: [traceId], references: [id], onDelete: Cascade)
-  evaluator   Evaluator  @relation(fields: [evaluatorId], references: [id], onDelete: Cascade)
+  /// sha256 of the evaluator's type and config when this run was created (gate experiments).
+  configHash       String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  trace            Trace      @relation(fields: [traceId], references: [id], onDelete: Cascade)
+  evaluator        Evaluator  @relation(fields: [evaluatorId], references: [id], onDelete: Cascade)
 
   @@unique([traceId, evaluatorId])
   @@index([traceId])
@@ -243,13 +256,13 @@ model Document {
   name       String
   kind       DocumentKind
   status     DocumentStatus @default(queued)
-  content    String?        // raw text for markdown / text / csv
-  bytes      Bytes?         // raw bytes for pdf
+  content    String? // raw text for markdown / text / csv
+  bytes      Bytes? // raw bytes for pdf
   sizeBytes  Int
   chunkCount Int            @default(0)
   attempts   Int            @default(0)
   error      String?
-  stats      Json?          // parse / chunk / embed timings, char counts
+  stats      Json? // parse / chunk / embed timings, char counts
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
   project    Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -275,37 +288,132 @@ model Chunk {
 }
 
 model RagEvalRun {
-  id         String        @id @default(cuid())
-  projectId  String
-  dataset    String
-  k          Int
-  config     Json?
-  createdAt  DateTime      @default(now())
-  project    Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  items      RagEvalItem[]
+  id        String        @id @default(cuid())
+  projectId String
+  dataset   String
+  k         Int
+  config    Json?
+  createdAt DateTime      @default(now())
+  project   Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items     RagEvalItem[]
 
   @@index([projectId, createdAt])
 }
 
 model RagEvalItem {
-  id               String     @id @default(cuid())
-  runId            String
-  questionId       String
-  question         String
-  evidence         Json       // string[] of verbatim spans that mark a relevant chunk
-  status           EvalStatus @default(queued)
-  attempts         Int        @default(0)
-  traceId          String?
-  retrievedIds     Json?      // chunk ids in rank order
-  relevantRanks    Json?      // 1-based ranks of relevant chunks
-  recallAtK        Float?
-  reciprocalRank   Float?
-  error            String?
-  createdAt        DateTime   @default(now())
-  updatedAt        DateTime   @updatedAt
-  run              RagEvalRun @relation(fields: [runId], references: [id], onDelete: Cascade)
-  trace            Trace?     @relation(fields: [traceId], references: [id], onDelete: SetNull)
+  id             String     @id @default(cuid())
+  runId          String
+  questionId     String
+  question       String
+  evidence       Json // string[] of verbatim spans that mark a relevant chunk
+  status         EvalStatus @default(queued)
+  attempts       Int        @default(0)
+  traceId        String?
+  retrievedIds   Json? // chunk ids in rank order
+  relevantRanks  Json? // 1-based ranks of relevant chunks
+  recallAtK      Float?
+  reciprocalRank Float?
+  error          String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  run            RagEvalRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  trace          Trace?     @relation(fields: [traceId], references: [id], onDelete: SetNull)
 
   @@unique([runId, questionId])
   @@index([runId])
+}
+
+// ---- CI gate -------------------------------------------------------------------------------
+
+/// A named test set in a project. Its cases live in immutable versions.
+model Dataset {
+  id        String           @id @default(cuid())
+  projectId String
+  name      String
+  createdAt DateTime         @default(now())
+  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  versions  DatasetVersion[]
+
+  @@unique([projectId, name])
+}
+
+/// Immutable. Changing any case makes a new version (same content = same version).
+model DatasetVersion {
+  id          String        @id @default(cuid())
+  datasetId   String
+  /// sha256 over the cases sorted by key.
+  contentHash String
+  caseCount   Int
+  createdAt   DateTime      @default(now())
+  dataset     Dataset       @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  cases       DatasetCase[]
+  experiments Experiment[]
+
+  @@unique([datasetId, contentHash])
+}
+
+model DatasetCase {
+  id        String         @id @default(cuid())
+  versionId String
+  /// Stable across versions: the key that pairs a case's baseline and candidate results.
+  key       String
+  input     String
+  expected  String?
+  metadata  Json?
+  version   DatasetVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, key])
+}
+
+enum ExperimentStatus {
+  running
+  sealed
+  scoring
+  complete
+  failed
+}
+
+enum Verdict {
+  pass
+  fail
+  inconclusive
+}
+
+/// One CI gate run: the app answered every case of a dataset version at one commit.
+model Experiment {
+  id                   String           @id @default(cuid())
+  projectId            String
+  datasetVersionId     String
+  gitSha               String?
+  gitRef               String?
+  onDefaultBranch      Boolean          @default(false)
+  idempotencyKey       String           @unique
+  status               ExperimentStatus @default(running)
+  /// Snapshot of the gate config (evaluators and thresholds) the run was created with.
+  gateConfig           Json
+  /// evaluator name -> config hash; a baseline must match exactly.
+  evaluatorHashes      Json
+  expectedRuns         Int              @default(0)
+  judgeCallsReserved   Int              @default(0)
+  baselineExperimentId String?
+  verdict              Verdict?
+  stats                Json?
+  error                String?
+  costUsd              Decimal          @default(0) @db.Decimal(14, 8)
+  deadlineAt           DateTime
+  sealedAt             DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime         @default(now())
+  project              Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  datasetVersion       DatasetVersion   @relation(fields: [datasetVersionId], references: [id], onDelete: Cascade)
+  traces               Trace[]
+
+  @@index([projectId, datasetVersionId, status, createdAt])
+  @@index([status, deadlineAt])
+}
+
+/// One row: when the web service last asked Cloud Run to start the drain job (debounce).
+model DrainRequest {
+  id          Int      @id @default(1)
+  requestedAt DateTime
 }
