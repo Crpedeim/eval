@@ -171,7 +171,7 @@ step_migrate() {
 step_web() {
   log "web service $WEB -> $WEB_URL"
   gcloud run deploy "$WEB" --image="$IMAGE" --region="$REGION" \
-    --set-env-vars="ROLE=web,AUTH_URL=$WEB_URL,AUTH_TRUST_HOST=true,JUDGE_MODEL=$JUDGE_MODEL${RAG_RETRIEVAL:+,RAG_RETRIEVAL=$RAG_RETRIEVAL}${DEMO_PROJECT_ID:+,DEMO_PROJECT_ID=$DEMO_PROJECT_ID}" \
+    --set-env-vars="ROLE=web,AUTH_URL=$WEB_URL,AUTH_TRUST_HOST=true,JUDGE_MODEL=$JUDGE_MODEL${RAG_RETRIEVAL:+,RAG_RETRIEVAL=$RAG_RETRIEVAL}${DEMO_PROJECT_ID:+,DEMO_PROJECT_ID=$DEMO_PROJECT_ID},DRAIN_TRIGGER_JOB=projects/$PROJECT/locations/$REGION/jobs/${DRAIN_JOB:-eval-drain}${CI_JUDGE_DAILY_LIMIT:+,CI_JUDGE_DAILY_LIMIT=$CI_JUDGE_DAILY_LIMIT}" \
     --set-secrets="$(secrets_flag eval-database-url eval-direct-url eval-auth-secret eval-auth-github-id eval-auth-github-secret gemini)" \
     --allow-unauthenticated --min-instances=0 --max-instances="$WEB_MAX" \
     --cpu=1 --memory=1Gi --concurrency=40 --timeout=60 --cpu-boost
@@ -218,7 +218,7 @@ KEEP_WARM_URLS="${KEEP_WARM_URLS:-}"   # space-separated public URLs to ping
 step_drain() {
   log "drain job $DRAIN (worker in drain mode)"
   gcloud run jobs deploy "$DRAIN" --image="$IMAGE" --region="$REGION" \
-    --set-env-vars="ROLE=worker,WORKER_DRAIN=1,WORKER_IDLE_EXIT_SECONDS=4,WORKER_MAX_SECONDS=480,JUDGE_MODEL=$JUDGE_MODEL${RAG_RETRIEVAL:+,RAG_RETRIEVAL=$RAG_RETRIEVAL}" \
+    --set-env-vars="ROLE=worker,WORKER_DRAIN=1,WORKER_IDLE_EXIT_SECONDS=4,WORKER_MAX_SECONDS=480,EVAL_CONCURRENCY=${EVAL_CONCURRENCY:-4},JUDGE_MODEL=$JUDGE_MODEL${RAG_RETRIEVAL:+,RAG_RETRIEVAL=$RAG_RETRIEVAL}" \
     --set-secrets="$(secrets_flag eval-database-url eval-direct-url gemini)" \
     --tasks=1 --parallelism=1 --max-retries=0 --task-timeout=540 --cpu=1 --memory=512Mi
 }

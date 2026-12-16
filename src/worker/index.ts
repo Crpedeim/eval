@@ -105,9 +105,13 @@ async function runEvaluator(traceId: string, evaluatorId: string) {
 async function main() {
   const boss = await getBoss();
 
+// Several evaluations at once (each is mostly waiting on a judge call): a 40-case gate run
+// with 4 evaluators is 160 runs, about 8 minutes one at a time. The conditional claim in
+// handleJob keeps concurrent workers safe.
+const EVAL_CONCURRENCY = Math.min(Math.max(Number(process.env.EVAL_CONCURRENCY ?? 4) || 4, 1), 16);
 await boss.work<EvalJobData>(
   EVAL_QUEUE,
-  { batchSize: 1, pollingIntervalSeconds: 2 },
+  { batchSize: 1, pollingIntervalSeconds: 2, localConcurrency: EVAL_CONCURRENCY },
   async (jobs) => {
     await handleJob(jobs[0].data);
   }

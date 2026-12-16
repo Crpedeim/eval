@@ -8,6 +8,7 @@ import { SkipEvaluation, type EvalResult } from "./types";
 export const NO_PASSAGES =
   "skipped: no retrieved passages in this trace (send them as metadata.documents on a span with kind \"retrieval\")";
 export const LIMIT_REACHED = "skipped: the project's daily LLM-judge limit was reached";
+export const APP_FAILED = "skipped: the app failed on this case, which the gate counts as a fail for every evaluator";
 
 type EvaluatorRow = { type: string; config: unknown; projectId: string };
 
@@ -27,10 +28,13 @@ export async function evaluateTrace(evaluator: EvaluatorRow, traceId: string): P
 
   const trace = await db.trace.findUnique({
     where: { id: traceId },
-    select: { projectId: true, input: true, output: true, model: true, metadata: true, experimentId: true },
+    select: { projectId: true, input: true, output: true, model: true, metadata: true, experimentId: true, status: true },
   });
   if (!trace) throw new PermanentError(`trace ${traceId} not found`);
   if (trace.projectId !== evaluator.projectId) throw new PermanentError("trace and evaluator are in different projects");
+
+  // In a gate run an app error is already a fail; judging its empty output would only cost money.
+  if (trace.experimentId && trace.status === "error") throw new SkipEvaluation(APP_FAILED);
 
   let rag;
   if (impl.needsRag(config)) {

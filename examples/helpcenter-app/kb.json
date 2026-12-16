@@ -1,0 +1,98 @@
+[
+  {
+    "id": "refunds",
+    "title": "Refunds and cancellations",
+    "source": "billing/refunds.md",
+    "content": "Annual plans can be refunded in full within 30 days of purchase; the refund is issued to the original payment method within 5 business days of the request. Monthly plans are not refunded. Cancelling a monthly plan stops the next renewal, and you keep access until the end of the paid month."
+  },
+  {
+    "id": "invoices",
+    "title": "Invoices",
+    "source": "billing/invoices.md",
+    "content": "Invoices are emailed to the account owner on the 1st of each month. Past invoices can be downloaded as PDF under Settings → Billing → Invoices. To add a VAT number or a company address to future invoices, edit Settings → Billing → Invoice details."
+  },
+  {
+    "id": "plans",
+    "title": "Plans and prices: what you get on Free, Pro and Business",
+    "source": "billing/plans.md",
+    "content": "The Free plan includes 3 notebooks and 1 GB of storage. Pro costs $8 per month or $80 per year and adds unlimited notebooks, 50 GB of storage and 90 days of version history. Business costs $15 per user per month and adds SAML single sign-on, admin controls and 1 year of version history."
+  },
+  {
+    "id": "payment",
+    "title": "Payment methods",
+    "source": "billing/payment-methods.md",
+    "content": "We accept Visa, Mastercard and American Express cards, and PayPal. Business plans of 20 or more seats can also pay by bank transfer on annual invoices. Update your card under Settings → Billing → Payment method."
+  },
+  {
+    "id": "contact",
+    "title": "Contacting support",
+    "source": "help/contact.md",
+    "content": "Support is available by email through the help desk form, Monday to Friday, 9:00 to 18:00 CET. Pro and Business customers get a first reply within 1 business day; Free plan customers within 3 business days. There is no phone support."
+  },
+  {
+    "id": "sso",
+    "title": "Single sign-on (SSO)",
+    "source": "security/sso.md",
+    "content": "SAML single sign-on is available on the Business plan. An admin configures it under Settings → Security → SSO by uploading the identity provider's metadata XML. Once SSO is enforced, members can no longer sign in with a password."
+  },
+  {
+    "id": "2fa",
+    "title": "Two-factor authentication",
+    "source": "security/two-factor.md",
+    "content": "Two-factor authentication works with any authenticator app (TOTP). Turn it on under Settings → Security → Two-factor. You get 10 one-time recovery codes when you enable it; each code works once. Business admins can require two-factor for all members."
+  },
+  {
+    "id": "export",
+    "title": "Exporting notes and workspaces",
+    "source": "data/export.md",
+    "content": "Single notes can be exported as Markdown or PDF from the note's menu. Workspace admins can export the whole workspace as a ZIP of Markdown files from Settings → Data → Export; the download link is emailed and expires after 7 days."
+  },
+  {
+    "id": "import",
+    "title": "Importing notes from other apps",
+    "source": "data/import.md",
+    "content": "You can import Markdown files, plain-text files and Evernote ENEX exports from Settings → Data → Import. Each import can be up to 500 MB. Images inside Markdown and ENEX files are imported as attachments."
+  },
+  {
+    "id": "delete",
+    "title": "Deleting your account",
+    "source": "data/delete-account.md",
+    "content": "Deleting your account is permanent. Go to Settings → Account → Delete account. Your notes are kept for 30 days in case you change your mind; after that they are erased and cannot be recovered. An active paid plan must be cancelled first."
+  },
+  {
+    "id": "trash",
+    "title": "Trash and restoring notes",
+    "source": "notes/trash.md",
+    "content": "Deleted notes go to the Trash and stay there for 30 days before they are removed for good. You can restore a note from the Trash at any time during those 30 days, or empty the Trash to delete everything in it immediately."
+  },
+  {
+    "id": "history",
+    "title": "Version history",
+    "source": "notes/version-history.md",
+    "content": "Version history keeps earlier versions of every note: 90 days on Pro and 1 year on Business. The Free plan keeps no version history. Open a note's menu and choose Version history to view or restore a version."
+  },
+  {
+    "id": "offline",
+    "title": "Using the apps offline",
+    "source": "apps/offline.md",
+    "content": "The desktop and mobile apps keep your 200 most recently opened notes available offline. Changes made offline sync automatically when the device reconnects. The web app does not work offline."
+  },
+  {
+    "id": "sharing",
+    "title": "Sharing notes",
+    "source": "notes/sharing.md",
+    "content": "Share a note with the Share button: invite people by email as viewers or editors, or create a public read-only link. Public links can be turned off at any time, which immediately stops them working. Free plan users can share with up to 3 people per note."
+  },
+  {
+    "id": "apps",
+    "title": "Desktop, mobile and web apps",
+    "source": "apps/platforms.md",
+    "content": "Apps are available for Windows 10 and later, macOS 12 and later, iOS 16 and later, and Android 10 and later. A web app runs in current versions of Chrome, Firefox, Safari and Edge. There is no Linux desktop app."
+  },
+  {
+    "id": "storage",
+    "title": "Storage limits and attachments",
+    "source": "billing/storage.md",
+    "content": "Attachments count toward your storage: 1 GB on Free, 50 GB on Pro, and 100 GB per user on Business. A single attachment can be up to 200 MB. When you are over your limit you can still read and edit notes but cannot add new attachments."
+  }
+]

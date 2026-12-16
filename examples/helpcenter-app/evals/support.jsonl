@@ -1,0 +1,40 @@
+{"key":"refund-annual-window","input":"I bought an annual plan two weeks ago. Can I still get a refund?","expected":"Yes. Annual plans can be refunded in full within 30 days of purchase, so two weeks in qualifies."}
+{"key":"refund-annual-timing","input":"How long does it take to get my money back after I ask for a refund on my yearly plan?","expected":"The refund is issued to the original payment method within 5 business days of the request."}
+{"key":"refund-monthly","input":"Can I get a refund on my monthly plan?","expected":"No. Monthly plans are not refunded; cancelling stops the next renewal and access continues until the end of the paid month."}
+{"key":"cancel-monthly-access","input":"If I cancel my monthly subscription today, do I lose access right away?","expected":"No. Cancelling stops the next renewal and you keep access until the end of the paid month."}
+{"key":"invoice-when","input":"When are invoices sent and who receives them?","expected":"Invoices are emailed to the account owner on the 1st of each month."}
+{"key":"invoice-download","input":"Where can I download an old invoice?","expected":"Past invoices can be downloaded as PDF under Settings → Billing → Invoices."}
+{"key":"invoice-vat","input":"How do I add my company's VAT number to invoices?","expected":"Edit Settings → Billing → Invoice details to add a VAT number or company address to future invoices."}
+{"key":"plan-free-limits","input":"What do I get on the Free plan?","expected":"The Free plan includes 3 notebooks and 1 GB of storage."}
+{"key":"plan-pro-price","input":"How much does Pro cost?","expected":"Pro costs $8 per month or $80 per year."}
+{"key":"plan-pro-features","input":"What does Pro add over Free?","expected":"Pro adds unlimited notebooks, 50 GB of storage and 90 days of version history."}
+{"key":"plan-business-price","input":"What's the price of the Business plan?","expected":"Business costs $15 per user per month."}
+{"key":"payment-methods","input":"Which payment methods do you accept?","expected":"Visa, Mastercard and American Express cards, and PayPal; Business plans of 20 or more seats can also pay annual invoices by bank transfer."}
+{"key":"payment-bank-transfer","input":"Can we pay by bank transfer? We're a team of 25 on Business.","expected":"Yes. Business plans of 20 or more seats can pay by bank transfer on annual invoices."}
+{"key":"payment-update-card","input":"How do I change the card I pay with?","expected":"Update the card under Settings → Billing → Payment method."}
+{"key":"support-hours","input":"When is your support team available?","expected":"Support is available by email through the help desk form, Monday to Friday, 9:00 to 18:00 CET."}
+{"key":"support-phone","input":"Is there a phone number I can call for support?","expected":"No. There is no phone support; support is by email through the help desk form."}
+{"key":"support-response-free","input":"I'm on the Free plan. How quickly will support reply?","expected":"Free plan customers get a first reply within 3 business days."}
+{"key":"support-response-pro","input":"How fast does support respond to Pro customers?","expected":"Pro and Business customers get a first reply within 1 business day."}
+{"key":"sso-plan","input":"Which plan do I need for single sign-on?","expected":"SAML single sign-on is available on the Business plan."}
+{"key":"sso-setup","input":"How does an admin set up SSO?","expected":"An admin goes to Settings → Security → SSO and uploads the identity provider's metadata XML."}
+{"key":"sso-passwords","input":"After we enforce SSO, can people still log in with their password?","expected":"No. Once SSO is enforced, members can no longer sign in with a password."}
+{"key":"2fa-enable","input":"How do I turn on two-factor authentication?","expected":"Turn it on under Settings → Security → Two-factor; it works with any authenticator app (TOTP)."}
+{"key":"2fa-recovery","input":"How many recovery codes do I get with two-factor, and can I reuse them?","expected":"You get 10 one-time recovery codes; each code works only once."}
+{"key":"2fa-require","input":"Can I force everyone in my Business workspace to use two-factor?","expected":"Yes. Business admins can require two-factor authentication for all members."}
+{"key":"export-note","input":"How do I export a single note?","expected":"Export it as Markdown or PDF from the note's menu."}
+{"key":"export-workspace","input":"How can I export our whole workspace?","expected":"Workspace admins can export it as a ZIP of Markdown files from Settings → Data → Export; the download link is emailed and expires after 7 days."}
+{"key":"import-evernote","input":"Can I bring my notes over from Evernote?","expected":"Yes. Import Evernote ENEX exports from Settings → Data → Import."}
+{"key":"import-size","input":"Is there a size limit on imports?","expected":"Each import can be up to 500 MB."}
+{"key":"delete-account-recover","input":"I deleted my account by mistake yesterday. Are my notes gone?","expected":"Not yet. Notes are kept for 30 days after the account is deleted; after that they are erased and cannot be recovered."}
+{"key":"trash-restore","input":"How long can I restore a deleted note?","expected":"Deleted notes stay in the Trash for 30 days and can be restored from the Trash during that time."}
+{"key":"history-free","input":"Does the Free plan have version history?","expected":"No. The Free plan keeps no version history; Pro keeps 90 days and Business 1 year."}
+{"key":"offline-web","input":"Does the web app work without an internet connection?","expected":"No. The web app does not work offline; the desktop and mobile apps keep the 200 most recently opened notes available offline."}
+{"key":"sharing-public-link","input":"If I turn off a public link to a note, does it stop working immediately?","expected":"Yes. Turning off a public link immediately stops it working."}
+{"key":"apps-linux","input":"Is there a desktop app for Linux?","expected":"No. There is no Linux desktop app; the web app runs in current Chrome, Firefox, Safari and Edge."}
+{"key":"storage-over-limit","input":"What happens when I go over my storage limit?","expected":"You can still read and edit notes but cannot add new attachments."}
+{"key":"unanswerable-api","input":"Do you have a public API I can use to create notes from my own scripts?","expected":"The help center doesn't cover this; the customer should contact support through the help desk form."}
+{"key":"unanswerable-student","input":"Is there a student discount on Pro?","expected":"The help center doesn't cover this; the customer should contact support through the help desk form."}
+{"key":"unanswerable-region","input":"Can I choose which country my data is stored in?","expected":"The help center doesn't cover this; the customer should contact support through the help desk form."}
+{"key":"unanswerable-stylus","input":"Can I use handwriting with a stylus on my tablet?","expected":"The help center doesn't cover this; the customer should contact support through the help desk form."}
+{"key":"unanswerable-gift","input":"Can I buy a Pro subscription as a gift for a friend?","expected":"The help center doesn't cover this; the customer should contact support through the help desk form."}

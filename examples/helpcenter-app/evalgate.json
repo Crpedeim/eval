@@ -1,0 +1,14 @@
+{
+  "dataset": { "name": "helpcenter-support", "path": "evals/support.jsonl" },
+  "command": "node answer.mjs",
+  "traceName": "helpcenter.answer",
+  "concurrency": 4,
+  "caseTimeoutSeconds": 90,
+  "timeoutSeconds": 900,
+  "evaluators": [
+    { "name": "rag-groundedness", "minPassRate": 0.85, "maxDrop": 0.05 },
+    { "name": "correctness", "minPassRate": 0.8, "maxDrop": 0.05 },
+    { "name": "rag-citations", "minPassRate": 0.8, "maxDrop": 0.05 },
+    { "name": "output-not-empty", "minPassRate": 1 }
+  ]
+}

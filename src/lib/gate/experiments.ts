@@ -244,7 +244,7 @@ export async function experimentView(projectId: string, experimentId: string) {
     }),
   ]);
   return {
-    id: e.id, status: e.status, verdict: e.verdict, error: e.error,
+    id: e.id, projectId: e.projectId, status: e.status, verdict: e.verdict, error: e.error,
     dataset: { name: e.datasetVersion.dataset.name, version: e.datasetVersion.contentHash.slice(0, 7), cases: e.datasetVersion.caseCount },
     gitSha: e.gitSha, gitRef: e.gitRef, onDefaultBranch: e.onDefaultBranch,
     evaluators: gate.evaluators.map((g) => ({ name: g.name, minPassRate: g.minPassRate ?? null, maxDrop: g.maxDrop ?? null })),

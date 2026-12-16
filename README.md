@@ -185,7 +185,11 @@ five are marked failed and retried. Idempotency makes the reruns harmless, but t
 is wrong: four healthy evaluations counted as failures, consuming retry budget for another
 job's error.
 
-Throughput traded for correct failure attribution.
+Throughput traded for correct failure attribution. Throughput comes back from
+`localConcurrency` instead (`EVAL_CONCURRENCY`, default 4): several independent workers in one
+process, each still taking one job at a time, so a failure still belongs to exactly one job.
+A CI gate run of 40 cases with 4 evaluators is 160 evaluations; one at a time, that took
+15.8 minutes on the bench branch.
 
 ### 5. Two API planes with different auth
 
