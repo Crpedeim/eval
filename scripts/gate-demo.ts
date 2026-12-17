@@ -60,8 +60,25 @@ async function run(variant: string, main: boolean) {
     });
     return r.status ?? 2;
   } finally {
-    await db.apiKey.delete({ where: { id: k.id } });
-    if (await db.apiKey.findUnique({ where: { hashedKey: hashApiKey(raw) } })) throw new Error("temporary key not deleted");
+    await deleteKey(k.id, hashApiKey(raw));
+  }
+}
+
+/**
+ * Delete the temporary key, retrying: a long gate run leaves this process's pooled database
+ * connections idle for minutes, and the server may close them, so the first query after the
+ * run can fail with "Connection terminated unexpectedly" (seen on a 10-minute repeats run).
+ */
+async function deleteKey(id: string, hashedKey: string) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await db.apiKey.deleteMany({ where: { id } });
+      if (await db.apiKey.findUnique({ where: { hashedKey } })) throw new Error("still present after delete");
+      return;
+    } catch (e) {
+      if (attempt === 4) throw new Error(`temporary API key ${id} NOT deleted (${e instanceof Error ? e.message : e}); delete it by id`);
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
   }
 }
 

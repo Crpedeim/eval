@@ -188,8 +188,10 @@ function report(base: string, v: View) {
   for (const e of s.evaluators) {
     const trend = e.baselinePassRate !== null ? `${f2(e.baselinePassRate)} → ${f2(e.passRate)}` : `       ${f2(e.passRate)}`;
     const p = e.paired;
+    // Left out of the Holm family: too few changed cases for any result to be significant.
+    const untestable = p !== null && 0.5 ** (p.regressions + p.improvements) >= s.alpha;
     const cols = p
-      ? `${sf(p.meanDiff).padStart(6)}  ${s.mode === "regression" ? pv(p.pAdjusted ?? p.p).padStart(9) : "     "}  [${sf(p.lower)}, ${sf(p.upper)}]  ${`${p.regressions}/${p.improvements}`.padStart(5)}  ${p.mde === null ? " n/a" : p.mde.toFixed(2)}`
+      ? `${sf(p.meanDiff).padStart(6)}  ${s.mode === "regression" ? (untestable ? "—" : pv(p.pAdjusted ?? p.p)).padStart(9) : "     "}  [${sf(p.lower)}, ${sf(p.upper)}]  ${`${p.regressions}/${p.improvements}`.padStart(5)}  ${p.mde === null ? " n/a" : p.mde.toFixed(2)}`
       : "     —";
     lines.push(`  ${e.name.padEnd(w)}  ${trend}  ${cols}  ${e.status.toUpperCase()}`);
     for (const r of e.reasons) lines.push(`  ${"".padEnd(w)}  ↳ ${r}`);
@@ -199,6 +201,7 @@ function report(base: string, v: View) {
     if (e.repeatAgreement !== null) lines.push(`  ${"".padEnd(w)}  ↳ repeats agreed on ${Math.round(e.repeatAgreement * 100)}% of cases${e.icc !== null ? `, ICC ${e.icc.toFixed(2)}` : ""}`);
   }
   lines.push(`  ${"".padEnd(w)}  r/i: cases that regressed / improved. MDE: smallest drop this run would catch 80% of the time.`);
+  if (s.mode === "regression") lines.push(`  ${"".padEnd(w)}  p —: too few cases changed for any result to be significant at α = ${s.alpha}.`);
   if (s.regressions.length) {
     lines.push("", `  Regressed cases (${s.regressions.length}${s.improvements.length ? `, ${s.improvements.length} improved` : ""})`);
     for (const r of s.regressions.slice(0, 25)) {
