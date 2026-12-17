@@ -460,3 +460,43 @@ The worker is the only thing that costs money while the site is idle.
   passed it.
 - **Tests:** 105 pass (bench). Production migration left every row count unchanged; same URL,
   revision `eval-web-00008`.
+
+## 10. 2026-12-17: CI gate, Phase 2 (paired statistical gate) **[ran]**
+
+- **What it does:** each case is compared with itself on the baseline run.
+  - Exact one-sided McNemar on the discordant cases.
+  - A paired bootstrap over cases (4,000 resamples, seeded by the run id).
+  - Two modes: `regression` uses Holm with Tarone's restriction, plus a practical margin
+    `delta`. `noninferiority` is an intersection–union test with no correction.
+  - Repeats 1/3/5 per case, decided by per-case majority, with agreement and ICC.
+  - The minimum detectable effect (MDE) is reported in every run.
+  - Phase 1's fixed-drop verdict is kept alongside, for comparison.
+- **Tests:** 17 unit tests for the stats module and gate. They include hand-computed
+  binomial tails, Holm, Tarone, bootstrap determinism, MDE monotonicity, majority across
+  repeats and both modes. The full suite passes 116/116 against the bench database,
+  including integration tests for repeats through the real traces route.
+- **Rescore of every stored run, read-only, no model calls** (α = 0.05, δ = 0.05):
+  - **bench:** v1-reworded pass, 1 regressed / 0 improved, p = 0.5 (non-inferiority
+    **fail**, lower bound −0.075). No-guard prompt pass. Top-1 retrieval **fail**
+    (correctness 7 / 0, p = 0.0078). Crashing app fail.
+  - **live:** v1-reworded pass. Top-1 retrieval **fail** (correctness 6 / 0, p = 0.0156).
+  - Without Tarone's restriction, Holm over the 4 evaluators would have made the live top-1
+    run's correctness p 4 × 0.0156 = 0.0625, and passed it.
+- **Live runs** (revision `eval-web-00009`) against the Phase 1 `main` baseline:
+  - v1-reworded: pass, exit 0; correctness 1 / 0; 233 s; 80 judge calls; judges $0.0944,
+    app $0.0202.
+  - top-1 retrieval: **fail**, exit 1. Correctness 7 / 0, p (Holm) = 0.0078, change −0.17,
+    interval [−0.28, −0.07]. 11 regressed case/evaluator pairs named. 189 s; 80 calls;
+    judges $0.0975, app $0.0328.
+  - v1-reworded with 3 repeats: pass, exit 0. Repeats agreed on 98% of cases for
+    correctness and 100% for the other three. 606 s; 240 calls; judges $0.2736, app $0.0636.
+  - A re-run of the same commit reused the stored verdict (exit 0, no new run).
+  - The CI judge budget used today is 400 calls (80 + 80 + 240).
+- **Measured limits:**
+  - The MDE at 40 cases is 0.16–0.17.
+  - Citations 0.95 → 0.85 (4 / 0) can never be significant at 0.05, because 0.5^4 = 0.0625.
+  - Non-inferiority failed a single flipped case out of 40.
+- **Migration:** `20261217100000_gate_repeats` adds `Experiment.repeats` (default 1).
+  Production row counts afterwards were the Phase 1 counts plus exactly what the Phase 1
+  live runs had added: traces 6,971, spans 1,351, evaluators 28, eval runs 19,558,
+  projects 8, documents 6, chunks 110.

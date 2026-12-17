@@ -538,3 +538,44 @@ Checked:
   stayed at 240.
 - Not done in Phase 1, as planned: repeats and statistics, the judge cache, the GitHub Action
   and PR comment, and a dashboard Experiments page.
+
+## CI gate Phase 2: paired statistical gate (2026-12-17)
+
+Built:
+- `src/lib/gate/stats.ts`: exact McNemar, paired bootstrap, Holm, MDE by simulation, ICC(1),
+  and a seeded RNG.
+- `src/lib/gate/outcomes.ts`: per-case aggregation across repeats.
+- `src/lib/gate/paired.ts`: the gate, with regression and non-inferiority modes and
+  Tarone's restriction.
+- `src/lib/gate/threshold.ts`: Phase 1's rule, kept for comparison.
+- Repeats through the experiments API, the traces route, seal and the CLI.
+- The CLI report shows p, interval, r/i and MDE.
+- `scripts/gate-rescore.ts`.
+- Migration `20261217100000_gate_repeats`.
+
+Checks:
+- 17 unit tests.
+- Full suite 116/116 (bench).
+- `next build` and lint clean.
+- Deployed as revision `eval-web-00009`; `/`, `/demo`, `/demo/traces` and `/demo/evaluations`
+  return 200; a wrong key on POST experiments returns 401.
+- Live results are in README and RESUME_FACTS §10.
+
+Bugs and mistakes found while running it:
+- **Plain Holm missed the real regression.** An evaluator with no changed case diluted the
+  family, so top-1 retrieval would have passed (p 0.0625). Fixed with Tarone's restriction,
+  and covered by a test.
+- **The repeats migration reached production early.** It was applied to the production
+  database by a `prisma migrate deploy` that used `.env`'s default database URL, before the
+  bench-targeted command. It is additive (`ADD COLUMN repeats INTEGER NOT NULL DEFAULT 1`),
+  and the live revision didn't read the column. Row counts were checked afterwards: nothing
+  was lost. Every Prisma command now names its database explicitly.
+- **A temporary API key was left behind.** After the 10-minute repeats run, the gate-demo
+  script's idle database connections had been closed, and deleting its temporary API key
+  failed ("Connection terminated unexpectedly"). The key was found and deleted by id, and
+  then returned 401. The delete now retries and fails loudly with the key id.
+
+Not done (later phases):
+- the judge cache (3);
+- the A/A noise model and power simulation (4);
+- the GitHub Action, PR comment and Experiments page (5).

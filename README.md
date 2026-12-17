@@ -431,9 +431,10 @@ shown separately and never count toward pass rates.
 ## CI gate: benchmark every push
 
 When a change to an LLM app is pushed, CI runs **the real app** over a fixed dataset. Each
-answer is sent as a trace and judged by evaluators the project picks. The push passes or fails
-against thresholds: a minimum pass rate per evaluator, and a maximum drop compared with the
-last passing run on the default branch. Contract: [docs/CI_GATE.md](docs/CI_GATE.md); roadmap:
+answer is sent as a trace and judged by evaluators the project picks. Each case is compared
+with the same case on the last passing run of the default branch, with a paired statistical
+test, so judge noise doesn't fail the build and a real drop does. Minimum pass rates per
+evaluator still apply. Contract: [docs/CI_GATE.md](docs/CI_GATE.md); roadmap:
 [docs/CI_GATE_PLAN.md](docs/CI_GATE_PLAN.md).
 
 ```bash
@@ -487,9 +488,64 @@ from the passages / say you don't know" instruction **did not** degrade Flash: o
 still declined all 5 unanswerable questions, and the gate passed it, correctly. What changes
 behaviour is the thing worth gating.
 
-Phase 1 uses thresholds. A fixed max-drop either fires on judge noise or misses small
-regressions, so Phase 2 replaces it with a paired test (exact McNemar on discordant cases,
-paired bootstrap, Holm), validated by A/A runs.
+### The paired gate (Phase 2)
+
+A fixed "fail if the pass rate dropped more than 5 points" fires on judge noise at 40 cases (3
+flipped cases is 7.5 points) and can't tell noise from a real drop. Phase 2 compares each case
+with itself on the baseline:
+
+- **Exact one-sided McNemar** on the discordant cases: `r` went pass → fail, `i` fail → pass,
+  `p = P(X ≥ r)` for `X ~ Bin(r + i, ½)`. Unchanged cases cancel out, and with them case
+  difficulty, the largest source of variance.
+- **Paired bootstrap** over cases (seeded by the run id, so reproducible) for the size of the
+  change.
+- **Two modes, two different multiplicity rules.** `regression` (default) fails only on a
+  drop that is significant after **Holm** across evaluators *and* at least `delta`: it
+  bounds false alarms. `noninferiority` passes only if every evaluator's lower bound is
+  above `−delta`: an intersection–union test, which needs no correction. It bounds missed
+  regressions.
+- **Tarone's restriction before Holm.** With `m` discordant cases the smallest possible p is
+  `0.5^m`, so an evaluator that can't reach significance is left out of the family. Without
+  it, the live top-1 retrieval regression below would have **passed**: Holm over 4
+  evaluators turns correctness's p = 0.0156 into 0.0625, because an assertion that never
+  changed sat in the family.
+- **Repeats** (1, 3 or 5 per case, per-case majority), with repeat agreement and ICC.
+- **Minimum detectable effect** in every report, so a pass on an underpowered dataset isn't
+  read as "no regression".
+
+**Rescoring every stored run, read-only** (`scripts/gate-rescore.ts`, no model calls), with
+the paired gate at α = 0.05, δ = 0.05:
+
+| Run (40 cases) | Phase 1 rule | Paired `regression` | `noninferiority` |
+|---|---|---|---|
+| bench: v1-reworded | pass | pass (correctness 1 regressed / 0 improved, p = 0.5) | **fail** (lower bound −0.075) |
+| bench: no-guard prompt | pass | pass (0 / 0) | pass |
+| bench: top-1 retrieval | fail | **fail** (correctness 7 / 0, p = 0.0078) | fail |
+| bench: crashing app | fail | fail (40 / 0) | fail |
+| live: v1-reworded | pass | pass (0 / 0) | pass |
+| live: top-1 retrieval | fail | **fail** (correctness 6 / 0, p = 0.0156) | fail |
+
+**Live runs with the paired gate** (revision `eval-web-00009`, against the Phase 1 `main`
+baseline):
+
+| Version | Verdict | Exit | Correctness r / i, p (Holm) | Run time | Judge calls | Judges | App |
+|---|---|---|---|---|---|---|---|
+| v1-reworded | pass | 0 | 1 / 0, — (can't be significant) | 233 s | 80 | $0.0944 | $0.0202 |
+| v2-degraded (top-1 retrieval) | **fail** | 1 | 7 / 0, 0.0078 | 189 s | 80 | $0.0975 | $0.0328 |
+| v1-reworded, 3 repeats | pass | 0 | 0 / 0 | 606 s | 240 | $0.2736 | $0.0636 |
+
+Run time is from creating the run to the verdict. With 3 repeats, the repeats agreed on 98% of
+cases for correctness and 100% for the other three evaluators.
+
+What this says, as measured:
+- **40 cases is a small gate.** The reported MDE is 0.16–0.17: only drops of about 16 points
+  or more are caught 80% of the time. Citations fell 0.95 → 0.85 (4 / 0) in the degraded
+  run, and 4 discordant cases can never be significant at 0.05. More cases is the fix,
+  not a looser test.
+- **Non-inferiority is strict at this size.** A single flipped case out of 40 failed it on
+  bench. Use it when missing a regression is worse than a false alarm, with more cases.
+- **The judge is consistent here.** With 3 repeats, all but 2% of cases agreed. Repeats mostly
+  buy confidence about the judge, at 3× the cost; Phase 4 measures noise directly.
 
 ## RAG
 

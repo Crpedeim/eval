@@ -144,7 +144,8 @@ comes from this run's improvements; Phase 4 measures it from repeated identical 
 
 **Repeat agreement and ICC** (with `repeats` > 1): the share of cases whose repeats all
 agreed, and the intraclass correlation of the votes. A high ICC means more cases would help
-more than more repeats.
+more than more repeats. When nearly every case passes, there is almost no between-case
+variance and the ICC is near 0 or undefined; read the agreement instead.
 
 The run's verdict:
 - **fail** if any evaluator failed;
