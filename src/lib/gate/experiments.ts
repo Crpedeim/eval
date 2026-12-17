@@ -19,9 +19,13 @@ export class GateError extends Error {
 /** The gate's evaluators as resolved when the experiment was created (stored in gateConfig). */
 export type ResolvedGateEvaluator = {
   name: string; id: string; type: string; callsModel: boolean; configHash: string;
-  minPassRate?: number; maxDrop?: number;
+  minPassRate?: number; delta?: number;
 };
-export type StoredGateConfig = { evaluators: ResolvedGateEvaluator[] };
+/** The gate as run: decision mode and error rates, and the resolved evaluators. */
+export type StoredGateConfig = {
+  mode: "regression" | "noninferiority"; alpha: number; delta: number;
+  evaluators: ResolvedGateEvaluator[];
+};
 
 export type ScoreJobData = { experimentId: string };
 
@@ -64,20 +68,20 @@ export async function createExperiment(projectId: string, input: ExperimentInput
       name: r.name, id: r.id, type: r.type, callsModel: impl.callsModel(cfg.data as never),
       configHash: evaluatorConfigHash(r.type, r.config),
       ...(g.minPassRate !== undefined && { minPassRate: g.minPassRate }),
-      ...(g.maxDrop !== undefined && { maxDrop: g.maxDrop }),
+      ...((g.delta ?? g.maxDrop) !== undefined && { delta: g.delta ?? g.maxDrop }),
     };
   });
   const evaluatorHashes = Object.fromEntries(evaluators.map((e) => [e.name, e.configHash]));
   const key = experimentKey({
-    projectId, datasetVersionId: version.id, gitSha: input.gitSha, gate: input.gate, evaluatorHashes,
+    projectId, datasetVersionId: version.id, gitSha: input.gitSha, gate: input.gate, repeats: input.repeats, evaluatorHashes,
     ...(input.force && { nonce: `${Date.now()}-${Math.random()}` }),
   });
 
   const existing = await db.experiment.findUnique({ where: { idempotencyKey: key } });
   if (existing && existing.status !== "failed") return { experiment: existing, reused: true };
 
-  const judgeCalls = version.caseCount * evaluators.filter((e) => e.callsModel).length;
-  const gateConfig: StoredGateConfig = { evaluators };
+  const judgeCalls = version.caseCount * input.repeats * evaluators.filter((e) => e.callsModel).length;
+  const gateConfig: StoredGateConfig = { mode: input.gate.mode, alpha: input.gate.alpha, delta: input.gate.delta, evaluators };
 
   const experiment = await db.$transaction(async (tx) => {
     // Serialise creates per project, so the open-experiment check can't race.
@@ -98,7 +102,7 @@ export async function createExperiment(projectId: string, input: ExperimentInput
     }
     return tx.experiment.create({
       data: {
-        projectId, datasetVersionId: version.id, idempotencyKey: key,
+        projectId, datasetVersionId: version.id, idempotencyKey: key, repeats: input.repeats,
         gitSha: input.gitSha ?? null, gitRef: input.gitRef ?? null, onDefaultBranch: input.onDefaultBranch,
         gateConfig: gateConfig as unknown as Prisma.InputJsonValue,
         evaluatorHashes: evaluatorHashes as Prisma.InputJsonValue,
@@ -107,12 +111,17 @@ export async function createExperiment(projectId: string, input: ExperimentInput
       },
     });
   });
-  log.info("gate.experiment_created", { projectId, experimentId: experiment.id, cases: version.caseCount, judgeCalls });
+  log.info("gate.experiment_created", { projectId, experimentId: experiment.id, cases: version.caseCount, repeats: input.repeats, judgeCalls });
   return { experiment, reused: false };
 }
 
 export function storedGate(e: { gateConfig: unknown }): StoredGateConfig {
-  return e.gateConfig as StoredGateConfig;
+  // Experiments created before Phase 2 stored only the evaluators (with maxDrop).
+  const g = e.gateConfig as Omit<Partial<StoredGateConfig>, "evaluators"> & { evaluators: (ResolvedGateEvaluator & { maxDrop?: number })[] };
+  return {
+    mode: g.mode ?? "regression", alpha: g.alpha ?? 0.05, delta: g.delta ?? 0.05,
+    evaluators: g.evaluators.map(({ maxDrop, ...ev }) => ({ ...ev, ...(ev.delta === undefined && maxDrop !== undefined && { delta: maxDrop }) })),
+  };
 }
 
 /**
@@ -128,14 +137,14 @@ export async function sealExperiment(projectId: string, experimentId: string) {
   if (e.status === "failed") throw new GateError(409, `experiment failed: ${e.error ?? "unknown error"}`);
   if (e.status !== "running") return e;
 
-  const posted = await db.trace.findMany({ where: { experimentId }, select: { caseKey: true } });
-  if (posted.length < e.datasetVersion.caseCount) {
-    const have = new Set(posted.map((p) => p.caseKey));
+  const posted = await db.trace.findMany({ where: { experimentId }, select: { caseKey: true, repeatIndex: true } });
+  if (posted.length < e.datasetVersion.caseCount * e.repeats) {
+    const have = new Set(posted.map((p) => answerId(p.caseKey!, p.repeatIndex ?? 0, e.repeats)));
     const cases = await db.datasetCase.findMany({ where: { versionId: e.datasetVersionId }, select: { key: true }, orderBy: { key: "asc" } });
-    const missing = cases.map((c) => c.key).filter((k) => !have.has(k));
-    throw new GateError(409, `${missing.length} case${missing.length === 1 ? " has" : "s have"} no trace yet`, { missing: missing.slice(0, 50) });
+    const missing = cases.flatMap((c) => Array.from({ length: e.repeats }, (_, r) => answerId(c.key, r, e.repeats))).filter((id) => !have.has(id));
+    throw new GateError(409, `${missing.length} answer${missing.length === 1 ? " is" : "s are"} missing`, { missing: missing.slice(0, 50) });
   }
-  const expectedRuns = e.datasetVersion.caseCount * storedGate(e).evaluators.length;
+  const expectedRuns = e.datasetVersion.caseCount * e.repeats * storedGate(e).evaluators.length;
   await db.experiment.updateMany({
     where: { id: experimentId, status: "running" },
     data: { status: "sealed", sealedAt: new Date(), expectedRuns },
@@ -173,6 +182,11 @@ export async function tryCompleteExperiment(experimentId: string): Promise<boole
     log.info("gate.scoring_claimed", { experimentId, settled });
     return true;
   });
+}
+
+/** "key" for single-answer runs, "key#r" when each case is answered several times. */
+function answerId(key: string, repeat: number, repeats: number) {
+  return repeats > 1 ? `${key}#${repeat}` : key;
 }
 
 /** The eval runs of an experiment trace settled: maybe the experiment is complete. */
@@ -213,10 +227,10 @@ export async function openSealedExperiments(): Promise<number> {
  * project's and still running, and the case is in its dataset version. Returns what the
  * trace needs: the case's reference answer and the gate's evaluators to queue.
  */
-export async function experimentCase(projectId: string, ref: { id: string; caseKey: string }) {
+export async function experimentCase(projectId: string, ref: { id: string; caseKey: string; repeat?: number }) {
   const e = await db.experiment.findFirst({
     where: { id: ref.id, projectId },
-    select: { id: true, status: true, datasetVersionId: true, gateConfig: true },
+    select: { id: true, status: true, datasetVersionId: true, gateConfig: true, repeats: true },
   });
   if (!e) throw new GateError(404, "experiment not found");
   if (e.status !== "running") throw new GateError(409, `experiment is ${e.status}; traces can only be added while it is running`);
@@ -225,7 +239,9 @@ export async function experimentCase(projectId: string, ref: { id: string; caseK
     select: { key: true, expected: true },
   });
   if (!c) throw new GateError(422, `case "${ref.caseKey}" is not in this experiment's dataset version`);
-  return { experimentId: e.id, caseKey: c.key, expected: c.expected, evaluators: storedGate(e).evaluators };
+  const repeat = ref.repeat ?? 0;
+  if (repeat >= e.repeats) throw new GateError(422, `repeat ${repeat} is out of range: this run answers each case ${e.repeats} time${e.repeats === 1 ? "" : "s"} (0-based)`);
+  return { experimentId: e.id, caseKey: c.key, repeat, expected: c.expected, evaluators: storedGate(e).evaluators };
 }
 
 /** What the CLI polls: status, progress, and the verdict with its stats once complete. */
@@ -238,7 +254,7 @@ export async function experimentView(projectId: string, experimentId: string) {
   if (!e) throw new GateError(404, "experiment not found");
   const gate = storedGate(e);
   const [posted, settled] = await Promise.all([
-    db.trace.findMany({ where: { experimentId }, select: { caseKey: true } }),
+    db.trace.findMany({ where: { experimentId }, select: { caseKey: true, repeatIndex: true } }),
     db.evalRun.count({
       where: { trace: { experimentId }, status: { in: ["done", "failed", "skipped"] }, evaluatorId: { in: gate.evaluators.map((g) => g.id) } },
     }),
@@ -247,9 +263,13 @@ export async function experimentView(projectId: string, experimentId: string) {
     id: e.id, projectId: e.projectId, status: e.status, verdict: e.verdict, error: e.error,
     dataset: { name: e.datasetVersion.dataset.name, version: e.datasetVersion.contentHash.slice(0, 7), cases: e.datasetVersion.caseCount },
     gitSha: e.gitSha, gitRef: e.gitRef, onDefaultBranch: e.onDefaultBranch,
-    evaluators: gate.evaluators.map((g) => ({ name: g.name, minPassRate: g.minPassRate ?? null, maxDrop: g.maxDrop ?? null })),
-    progress: { casesPosted: posted.length, evaluationsSettled: settled, evaluationsExpected: e.expectedRuns || e.datasetVersion.caseCount * gate.evaluators.length },
-    ...(e.status === "running" && { postedKeys: posted.map((p) => p.caseKey) }),
+    mode: gate.mode, alpha: gate.alpha, delta: gate.delta, repeats: e.repeats,
+    evaluators: gate.evaluators.map((g) => ({ name: g.name, minPassRate: g.minPassRate ?? null, delta: g.delta ?? gate.delta })),
+    progress: {
+      answersPosted: posted.length, answersExpected: e.datasetVersion.caseCount * e.repeats,
+      evaluationsSettled: settled, evaluationsExpected: e.expectedRuns || e.datasetVersion.caseCount * e.repeats * gate.evaluators.length,
+    },
+    ...(e.status === "running" && { posted: posted.map((p) => ({ key: p.caseKey, repeat: p.repeatIndex ?? 0 })) }),
     judgeCallsReserved: e.judgeCallsReserved,
     baselineExperimentId: e.baselineExperimentId,
     stats: e.stats,

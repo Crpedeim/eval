@@ -31,23 +31,40 @@ export const DatasetVersionInput = z.object({
   }),
 });
 
-/** One evaluator in a gate: which project evaluator, and the thresholds it must meet. */
+export const MAX_REPEATS = 5;
+
+/** One evaluator in a gate: which project evaluator, and what it must meet. */
 export const GateEvaluator = z.object({
   name: z.string().min(1).max(64),
-  /** Fail if this evaluator's pass rate is below this (0..1). */
+  /** Absolute floor: fail if this evaluator's pass rate is below this (0..1). */
   minPassRate: z.number().min(0).max(1).optional(),
-  /** Fail if the pass rate drops by more than this vs the baseline (0..1, pass-rate units). */
-  maxDrop: z.number().min(0).max(1).optional(),
+  /** This evaluator's practical margin, overriding the gate's `delta` (pass-rate units). */
+  delta: z.number().min(0).max(0.5).optional(),
+  /** Phase 1 name for the margin; read as `delta`. */
+  maxDrop: z.number().min(0).max(0.5).optional(),
 });
 
+/**
+ * How the gate decides, against the baseline (the last passing run on the default branch):
+ * - "regression" (default): FAIL only when confident of a meaningful drop: exact McNemar on
+ *   discordant cases, Holm-adjusted across evaluators, p < alpha AND the observed drop ≥ delta.
+ *   Bounds false alarms; a small dataset can miss a real regression (see the reported MDE).
+ * - "noninferiority": PASS only when confident the candidate is not worse by more than delta:
+ *   the paired-bootstrap (1 − alpha) lower bound of the difference is above −delta, for every
+ *   evaluator (an intersection–union test: no multiplicity correction needed). Bounds missed
+ *   regressions; a small dataset can fail when nothing changed.
+ */
 export const GateConfig = z.object({
+  mode: z.enum(["regression", "noninferiority"]).default("regression"),
+  alpha: z.number().min(0.001).max(0.2).default(0.05),
+  delta: z.number().min(0).max(0.5).default(0.05),
   evaluators: z.array(GateEvaluator).min(1).max(MAX_GATE_EVALUATORS).superRefine((evs, ctx) => {
     const seen = new Set<string>();
     evs.forEach((e, i) => {
       if (seen.has(e.name)) ctx.addIssue({ code: "custom", path: [i, "name"], message: `"${e.name}" is listed twice` });
       seen.add(e.name);
-      if (e.minPassRate === undefined && e.maxDrop === undefined) {
-        ctx.addIssue({ code: "custom", path: [i], message: `"${e.name}" needs minPassRate, maxDrop or both` });
+      if (e.delta !== undefined && e.maxDrop !== undefined) {
+        ctx.addIssue({ code: "custom", path: [i], message: `"${e.name}": give delta or maxDrop, not both` });
       }
     });
   }),
@@ -60,6 +77,8 @@ export const ExperimentInput = z.object({
   gitSha: z.string().max(80).optional(),
   gitRef: z.string().max(200).optional(),
   onDefaultBranch: z.boolean().default(false),
+  /** Each case is answered this many times (odd, so a per-case majority always exists). */
+  repeats: z.number().int().refine((n) => n >= 1 && n <= MAX_REPEATS && n % 2 === 1, "repeats must be 1, 3 or 5").default(1),
   timeoutSeconds: z.number().int().min(60).max(MAX_TIMEOUT_SECONDS).default(900),
   /** A new experiment even if an identical one exists (the CLI's --force). */
   force: z.boolean().default(false),
@@ -99,7 +118,7 @@ export function evaluatorConfigHash(type: string, config: unknown): string {
 }
 
 export function experimentKey(parts: {
-  projectId: string; datasetVersionId: string; gitSha?: string; gate: GateConfig;
+  projectId: string; datasetVersionId: string; gitSha?: string; gate: GateConfig; repeats: number;
   evaluatorHashes: Record<string, string>; nonce?: string;
 }): string {
   return sha256(stableStringify({ ...parts, gitSha: parts.gitSha ?? null, nonce: parts.nonce ?? null }));

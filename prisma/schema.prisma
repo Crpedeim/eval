@@ -387,6 +387,8 @@ model Experiment {
   gitSha               String?
   gitRef               String?
   onDefaultBranch      Boolean          @default(false)
+  /// Answers per case (1, 3 or 5); the gate uses each case's majority across them.
+  repeats              Int              @default(1)
   idempotencyKey       String           @unique
   status               ExperimentStatus @default(running)
   /// Snapshot of the gate config (evaluators and thresholds) the run was created with.

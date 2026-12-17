@@ -42,13 +42,13 @@ export async function POST(req: NextRequest) {
       throw e;
     }
     const dup = await db.trace.findFirst({
-      where: { experimentId: gate.experimentId, caseKey: gate.caseKey, repeatIndex: 0 },
+      where: { experimentId: gate.experimentId, caseKey: gate.caseKey, repeatIndex: gate.repeat },
       select: { id: true },
     });
     if (dup) return NextResponse.json({ id: dup.id, duplicate: true }, { status: 200 });
   }
   const metadata = gate
-    ? { ...(d.metadata ?? {}), caseKey: gate.caseKey, ...(gate.expected != null && d.metadata?.reference === undefined && { reference: gate.expected }) }
+    ? { ...(d.metadata ?? {}), caseKey: gate.caseKey, ...(gate.repeat > 0 && { repeat: gate.repeat }), ...(gate.expected != null && d.metadata?.reference === undefined && { reference: gate.expected }) }
     : d.metadata;
 
   // Cost is computed here from tokens and the price table; a client-sent cost is never used.
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
           latencyMs: d.latencyMs,
           status: d.status ?? "ok",
           ...(metadata ? { metadata: metadata as Prisma.InputJsonValue } : {}),
-          ...(gate ? { experimentId: gate.experimentId, caseKey: gate.caseKey, repeatIndex: 0 } : {}),
+          ...(gate ? { experimentId: gate.experimentId, caseKey: gate.caseKey, repeatIndex: gate.repeat } : {}),
           ...(d.spans?.length
             ? {
                 spans: {
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     if (gate && (e as { code?: string }).code === "P2002") {
       // Two concurrent posts of the same case: the unique index let the other one win.
-      const t = await db.trace.findFirst({ where: { experimentId: gate.experimentId, caseKey: gate.caseKey, repeatIndex: 0 }, select: { id: true } });
+      const t = await db.trace.findFirst({ where: { experimentId: gate.experimentId, caseKey: gate.caseKey, repeatIndex: gate.repeat }, select: { id: true } });
       if (t) return NextResponse.json({ id: t.id, duplicate: true }, { status: 200 });
     }
     log.error("trace.ingest_failed", { projectId: auth.project.id, error: e instanceof Error ? e.message : String(e) });

@@ -32,10 +32,19 @@ const Config = z.object({
   concurrency: z.number().int().min(1).max(16).default(4),
   caseTimeoutSeconds: z.number().int().min(1).max(600).default(120),
   timeoutSeconds: z.number().int().min(60).max(3600).default(900),
+  /** "regression" (default): fail only on a significant, meaningful drop. "noninferiority": pass only when shown not worse. */
+  mode: z.enum(["regression", "noninferiority"]).optional(),
+  /** Error rate: false alarms (regression) or missed regressions (noninferiority). Default 0.05. */
+  alpha: z.number().min(0.001).max(0.2).optional(),
+  /** Smallest drop in pass rate that matters (default 0.05). */
+  delta: z.number().min(0).max(0.5).optional(),
+  /** Answer each case 1, 3 or 5 times; the gate uses each case's majority. Costs that many times more. */
+  repeats: z.union([z.literal(1), z.literal(3), z.literal(5)]).default(1),
   evaluators: z.array(z.object({
     name: z.string().min(1),
     minPassRate: z.number().min(0).max(1).optional(),
-    maxDrop: z.number().min(0).max(1).optional(),
+    delta: z.number().min(0).max(0.5).optional(),
+    maxDrop: z.number().min(0).max(0.5).optional(),
   })).min(1),
 });
 type Config = z.infer<typeof Config>;
@@ -84,12 +93,12 @@ function errorText(path: string, status: number, json: Record<string, unknown>) 
 
 type Answer = { body: Record<string, unknown>; ok: boolean; ms: number; note?: string };
 
-function runCase(cfg: Config, cwd: string, experimentId: string, c: Case): Promise<Answer> {
+function runCase(cfg: Config, cwd: string, experimentId: string, c: Case, repeat: number): Promise<Answer> {
   return new Promise((done) => {
     const started = Date.now();
     const child = spawn(cfg.command, {
       cwd, shell: true, stdio: ["pipe", "pipe", "pipe"],
-      env: { ...process.env, EVALGATE_API_KEY: "", EVALGATE_EXPERIMENT_ID: experimentId, EVALGATE_CASE_KEY: c.key, EVALGATE_CASE_JSON: JSON.stringify(c) },
+      env: { ...process.env, EVALGATE_API_KEY: "", EVALGATE_EXPERIMENT_ID: experimentId, EVALGATE_CASE_KEY: c.key, EVALGATE_REPEAT: String(repeat), EVALGATE_CASE_JSON: JSON.stringify(c) },
     });
     let out = "", err = "", timedOut = false;
     child.stdout.on("data", (d) => { if (out.length < 2_000_000) out += d; });
@@ -97,7 +106,7 @@ function runCase(cfg: Config, cwd: string, experimentId: string, c: Case): Promi
     const timer = setTimeout(() => { timedOut = true; child.kill("SIGKILL"); }, cfg.caseTimeoutSeconds * 1000);
     child.stdin.on("error", () => {});
     child.stdin.end(c.input);
-    const base = { name: cfg.traceName, input: c.input, experiment: { id: experimentId, caseKey: c.key } };
+    const base = { name: cfg.traceName, input: c.input, experiment: { id: experimentId, caseKey: c.key, repeat } };
     const failed = (note: string): Answer => ({
       ok: false, ms: Date.now() - started, note,
       body: { ...base, output: "", model: "unknown", status: "error", latencyMs: Date.now() - started, metadata: { error: note } },
@@ -131,9 +140,16 @@ async function pool<T>(items: T[], n: number, fn: (item: T) => Promise<void>) {
 
 // ---- output -------------------------------------------------------------------------------
 
+type Paired = { n: number; regressions: number; improvements: number; meanDiff: number; lower: number; upper: number; p: number; pAdjusted: number | null; mde: number | null };
+type EvalStats = {
+  name: string; status: string; passRate: number | null; passed: number; judged: number; skipped: number; errored: number; appErrors: number;
+  minPassRate: number | null; delta: number; baselinePassRate: number | null; baselineNote: string | null;
+  paired: Paired | null; repeatAgreement: number | null; icc: number | null; reasons: string[];
+};
 type Stats = {
-  verdict: string; summary: string; cases: number; baselineId: string | null;
-  evaluators: { name: string; status: string; passRate: number | null; passed: number; judged: number; skipped: number; errored: number; appErrors: number; minPassRate: number | null; maxDrop: number | null; baselinePassRate: number | null; delta: number | null; baselineNote: string | null; reasons: string[] }[];
+  version?: number; mode: string; alpha: number; delta: number;
+  verdict: string; summary: string; cases: number; baselineId: string | null; thresholdVerdict?: string;
+  evaluators: EvalStats[];
   regressions: { key: string; evaluator: string; from: { score: number | null; traceId: string }; to: { score: number | null; traceId: string } }[];
   improvements: unknown[];
   judgeCalls?: number; judgeCostUsd?: number; appCostUsd?: number; durationMs?: number;
@@ -141,31 +157,50 @@ type Stats = {
 type View = {
   id: string; projectId: string; status: string; verdict: string | null; error: string | null;
   dataset: { name: string; version: string; cases: number };
-  progress: { casesPosted: number; evaluationsSettled: number; evaluationsExpected: number };
-  postedKeys?: string[]; stats: Stats | null; reused?: boolean; worker?: string;
+  repeats?: number;
+  progress: { answersPosted: number; answersExpected: number; evaluationsSettled: number; evaluationsExpected: number };
+  posted?: { key: string; repeat: number }[]; stats: Stats | null; reused?: boolean; worker?: string;
 };
 
 const f2 = (x: number | null) => (x === null ? " n/a" : x.toFixed(2));
+const sf = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)}`;
 const usd = (x?: number) => (x === undefined ? "?" : `$${x < 0.01 ? x.toFixed(5) : x.toFixed(4)}`);
+const pv = (p: number) => (p < 0.001 ? "<0.001" : p.toFixed(3));
 
 function report(base: string, v: View) {
   const s = v.stats!;
+  if (s.version !== 2) {
+    // A verdict stored before the paired gate (reused for this commit): print it as stored.
+    console.log(`\n  ${s.verdict.toUpperCase()}: ${s.summary}\n  ${base}/projects/${v.projectId}/traces?experiment=${v.id}\n`);
+    return;
+  }
+  const rule = s.mode === "regression"
+    ? `fail on a significant drop ≥ ${s.delta.toFixed(2)} (exact McNemar, Holm, α = ${s.alpha})`
+    : `pass only if shown not worse by ${s.delta.toFixed(2)} (${Math.round((1 - s.alpha) * 100)}% paired-bootstrap lower bound)`;
   const lines = [
     "",
-    `Eval Gate · ${v.dataset.name} (${v.dataset.cases} cases, version ${v.dataset.version}) · ${s.baselineId ? `baseline ${s.baselineId}` : "no baseline yet"}`,
+    `Eval Gate · ${v.dataset.name} (${v.dataset.cases} cases${(v.repeats ?? 1) > 1 ? ` × ${v.repeats} repeats` : ""}, version ${v.dataset.version}) · ${s.baselineId ? `baseline ${s.baselineId}` : "no baseline yet"}`,
+    `  ${s.mode}: ${rule}`,
     "",
   ];
   const w = Math.max(...s.evaluators.map((e) => e.name.length));
+  lines.push(`  ${"".padEnd(w)}  pass rate     change  ${s.mode === "regression" ? "  p (Holm)" : "     "}  interval        r/i    MDE`);
   for (const e of s.evaluators) {
     const trend = e.baselinePassRate !== null ? `${f2(e.baselinePassRate)} → ${f2(e.passRate)}` : `       ${f2(e.passRate)}`;
-    const rules = [e.minPassRate !== null && `min ${e.minPassRate.toFixed(2)}`, e.delta !== null && `Δ ${e.delta >= 0 ? "+" : ""}${e.delta.toFixed(2)}${e.maxDrop !== null ? ` (max drop ${e.maxDrop.toFixed(2)})` : ""}`].filter(Boolean).join("  ");
-    const counts = `${e.passed}/${e.judged}${e.skipped ? `, ${e.skipped} skipped` : ""}${e.appErrors ? `, ${e.appErrors} app errors` : ""}`;
-    lines.push(`  ${e.name.padEnd(w)}  ${trend}  ${counts.padEnd(18)} ${rules.padEnd(34)} ${e.status.toUpperCase()}`);
+    const p = e.paired;
+    const cols = p
+      ? `${sf(p.meanDiff).padStart(6)}  ${s.mode === "regression" ? pv(p.pAdjusted ?? p.p).padStart(9) : "     "}  [${sf(p.lower)}, ${sf(p.upper)}]  ${`${p.regressions}/${p.improvements}`.padStart(5)}  ${p.mde === null ? " n/a" : p.mde.toFixed(2)}`
+      : "     —";
+    lines.push(`  ${e.name.padEnd(w)}  ${trend}  ${cols}  ${e.status.toUpperCase()}`);
     for (const r of e.reasons) lines.push(`  ${"".padEnd(w)}  ↳ ${r}`);
-    if (s.baselineId && e.baselineNote && e.maxDrop !== null) lines.push(`  ${"".padEnd(w)}  ↳ drop not checked: ${e.baselineNote}`);
+    if (s.baselineId && e.baselineNote) lines.push(`  ${"".padEnd(w)}  ↳ not compared: ${e.baselineNote}`);
+    const counts = [e.skipped && `${e.skipped} skipped`, e.appErrors && `${e.appErrors} app errors`].filter(Boolean).join(", ");
+    if (counts) lines.push(`  ${"".padEnd(w)}  ↳ ${counts}`);
+    if (e.repeatAgreement !== null) lines.push(`  ${"".padEnd(w)}  ↳ repeats agreed on ${Math.round(e.repeatAgreement * 100)}% of cases${e.icc !== null ? `, ICC ${e.icc.toFixed(2)}` : ""}`);
   }
+  lines.push(`  ${"".padEnd(w)}  r/i: cases that regressed / improved. MDE: smallest drop this run would catch 80% of the time.`);
   if (s.regressions.length) {
-    lines.push("", `  Regressions (${s.regressions.length}${s.improvements.length ? `, ${s.improvements.length} improvement${s.improvements.length === 1 ? "" : "s"}` : ""})`);
+    lines.push("", `  Regressed cases (${s.regressions.length}${s.improvements.length ? `, ${s.improvements.length} improved` : ""})`);
     for (const r of s.regressions.slice(0, 25)) {
       lines.push(`    ${r.key.padEnd(28)} ${r.evaluator.padEnd(w)}  pass → fail  ${f2(r.from.score)} → ${f2(r.to.score)}  ${base}/projects/${v.projectId}/traces/${r.to.traceId}`);
     }
@@ -174,6 +209,7 @@ function report(base: string, v: View) {
   lines.push(
     "",
     `  ${s.verdict.toUpperCase()}: ${s.summary}`,
+    ...(s.thresholdVerdict && s.thresholdVerdict !== s.verdict ? [`  (a fixed ${s.delta.toFixed(2)} drop threshold would have said ${s.thresholdVerdict.toUpperCase()})`] : []),
     `  Judge calls ${s.judgeCalls ?? "?"} · judges ${usd(s.judgeCostUsd)} · app ${usd(s.appCostUsd)} · ${s.durationMs !== undefined ? `${(s.durationMs / 1000).toFixed(0)} s` : ""}`,
     `  ${base}/projects/${v.projectId}/traces?experiment=${v.id}`,
     "",
@@ -218,31 +254,34 @@ async function run(): Promise<number> {
   const ref = a.ref ?? process.env.GITHUB_REF_NAME;
   const onDefaultBranch = Boolean(a["default-branch"] && ref && ref === a["default-branch"]);
   const ex = await call<View>("POST", "/api/v1/experiments", {
-    datasetVersionId: ds.json.id, gate: { evaluators: cfg.evaluators }, gitSha: sha, gitRef: ref,
+    datasetVersionId: ds.json.id, gitSha: sha, gitRef: ref, repeats: cfg.repeats,
+    gate: { evaluators: cfg.evaluators, ...(cfg.mode && { mode: cfg.mode }), ...(cfg.alpha !== undefined && { alpha: cfg.alpha }), ...(cfg.delta !== undefined && { delta: cfg.delta }) },
     onDefaultBranch, timeoutSeconds: cfg.timeoutSeconds, force: a.force,
   });
   if (ex.status >= 300) throw new Fatal(errorText("experiments", ex.status, ex.json as unknown as Record<string, unknown>));
   let v = ex.json;
-  console.log(`evalgate: ${v.reused ? "reusing" : "started"} gate run ${v.id} · ${cases.length} cases · ${cfg.evaluators.length} evaluators${onDefaultBranch ? " · default branch (can become the baseline)" : ""}`);
+  console.log(`evalgate: ${v.reused ? "reusing" : "started"} gate run ${v.id} · ${cases.length} cases${cfg.repeats > 1 ? ` × ${cfg.repeats}` : ""} · ${cfg.evaluators.length} evaluators${onDefaultBranch ? " · default branch (can become the baseline)" : ""}`);
 
   if (v.status === "running") {
-    const posted = new Set(v.postedKeys ?? []);
-    const todo = cases.filter((c) => !posted.has(c.key));
-    let n = posted.size, appErrors = 0;
-    await pool(todo, cfg.concurrency, async (c) => {
+    const done = new Set((v.posted ?? []).map((p) => `${p.key}#${p.repeat}`));
+    const all = cases.flatMap((c) => Array.from({ length: cfg.repeats }, (_, r) => ({ c, r })));
+    const todo = all.filter(({ c, r }) => !done.has(`${c.key}#${r}`));
+    let n = done.size, appErrors = 0;
+    const label = (c: Case, r: number) => (cfg.repeats > 1 ? `${c.key}#${r}` : c.key);
+    await pool(todo, cfg.concurrency, async ({ c, r: rep }) => {
       if (Date.now() > deadline) throw new Fatal(`timed out after ${cfg.timeoutSeconds}s while running the app`);
-      const ans = await runCase(cfg, cwd, v.id, c);
+      const ans = await runCase(cfg, cwd, v.id, c, rep);
       if (!ans.ok) appErrors++;
       const r = await call("POST", "/api/v1/traces", ans.body);
-      if (r.status >= 300) throw new Fatal(`case ${c.key}: ${errorText("traces", r.status, r.json)}`);
+      if (r.status >= 300) throw new Fatal(`case ${label(c, rep)}: ${errorText("traces", r.status, r.json)}`);
       n++;
-      console.log(`  [${String(n).padStart(String(cases.length).length)}/${cases.length}] ${c.key} ${ans.ok ? "ok" : `APP ERROR: ${ans.note}`} (${(ans.ms / 1000).toFixed(1)} s)`);
+      console.log(`  [${String(n).padStart(String(all.length).length)}/${all.length}] ${label(c, rep)} ${ans.ok ? "ok" : `APP ERROR: ${ans.note}`} (${(ans.ms / 1000).toFixed(1)} s)`);
     });
-    if (appErrors) console.log(`evalgate: the app failed on ${appErrors} case${appErrors === 1 ? "" : "s"}; they count as failures`);
+    if (appErrors) console.log(`evalgate: the app failed on ${appErrors} answer${appErrors === 1 ? "" : "s"}; they count as failures`);
     const sealed = await call<View>("POST", `/api/v1/experiments/${v.id}/seal`);
     if (sealed.status >= 300) throw new Fatal(errorText("seal", sealed.status, sealed.json as unknown as Record<string, unknown>));
     v = sealed.json;
-    console.log(`evalgate: all cases answered; judging${v.worker === "started" ? " (worker started)" : ""}…`);
+    console.log(`evalgate: all answers posted; judging${v.worker === "started" ? " (worker started)" : ""}…`);
   }
 
   let lastSettled = -1;

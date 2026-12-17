@@ -50,7 +50,7 @@ the server.
 | `status` | string | no | `"ok"` | Free-form, e.g. `"ok"` or `"error"`. |
 | `metadata` | object (string keys, any JSON values) | no | `null` | Stored as JSON. Must be an object, not an array or scalar. Evaluators read three optional keys: `question` and `contexts` (see RAG apps) and `reference`, an expected answer that LLM judges are shown when present. |
 | `spans` | array of Span, at most 500 | no | none | Steps inside the run. See below. |
-| `experiment` | `{ id, caseKey }` | no | none | Set by the CI gate CLI: this trace answers one case of a gate run. Only that run's evaluators judge it, and it is kept out of production metrics. See [CI_GATE.md](CI_GATE.md). |
+| `experiment` | `{ id, caseKey, repeat? }` | no | none | Set by the CI gate CLI: this trace answers one case of a gate run (`repeat`, 0-based, when each case is answered several times). Only that run's evaluators judge it, and it is kept out of production metrics. See [CI_GATE.md](CI_GATE.md). |
 
 ### Span fields
 

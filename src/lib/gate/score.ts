@@ -2,13 +2,16 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "../db";
 import { log } from "../logger";
 import { storedGate } from "./experiments";
-import { scoreGate, type Baseline, type RunResults, type RunStatus } from "./threshold";
+import type { CaseOutcome, RunResults, RunStatus } from "./outcomes";
+import { pairedGate } from "./paired";
+import type { Baseline } from "./threshold";
 
 /** Every case's outcome per gate evaluator, for one experiment. */
 export async function loadResults(experimentId: string, evaluators: { id: string; name: string }[]): Promise<RunResults> {
   const names = new Map(evaluators.map((e) => [e.id, e.name]));
   const traces = await db.trace.findMany({
     where: { experimentId },
+    orderBy: [{ caseKey: "asc" }, { repeatIndex: "asc" }],
     select: {
       id: true, caseKey: true, status: true,
       evalRuns: { where: { evaluatorId: { in: [...names.keys()] } }, select: { evaluatorId: true, status: true, passed: true, score: true } },
@@ -16,17 +19,19 @@ export async function loadResults(experimentId: string, evaluators: { id: string
   });
   const results: RunResults = new Map();
   for (const t of traces) {
-    const byEval = new Map();
+    const byEval = results.get(t.caseKey!) ?? new Map<string, CaseOutcome[]>();
+    results.set(t.caseKey!, byEval);
+    const add = (name: string, o: CaseOutcome) => byEval.set(name, [...(byEval.get(name) ?? []), o]);
+    const seen = new Set<string>();
     for (const r of t.evalRuns) {
-      byEval.set(names.get(r.evaluatorId)!, {
-        traceId: t.id, appError: t.status === "error", status: r.status as RunStatus, passed: r.passed, score: r.score,
-      });
+      const name = names.get(r.evaluatorId)!;
+      seen.add(name);
+      add(name, { traceId: t.id, appError: t.status === "error", status: r.status as RunStatus, passed: r.passed, score: r.score });
     }
     // An evaluator with no run row at all still counts as an app error when the app failed.
     for (const name of names.values()) {
-      if (!byEval.has(name) && t.status === "error") byEval.set(name, { traceId: t.id, appError: true, status: "queued", passed: null, score: null });
+      if (!seen.has(name) && t.status === "error") add(name, { traceId: t.id, appError: true, status: "queued", passed: null, score: null });
     }
-    results.set(t.caseKey!, byEval);
   }
   return results;
 }
@@ -64,7 +69,9 @@ export async function scoreExperiment(experimentId: string) {
   let baseline: Baseline | null = null;
   if (b) baseline = { id: b.id, hashes: b.evaluatorHashes as Record<string, string>, results: await loadResults(b.id, storedGate(b).evaluators) };
 
-  const stats = scoreGate(gate.evaluators, candidate, baseline);
+  const stats = pairedGate(gate.evaluators, candidate, baseline, {
+    mode: gate.mode, alpha: gate.alpha, delta: gate.delta, seed: e.id, onDefaultBranch: e.onDefaultBranch,
+  });
   const [judge, app] = await Promise.all([
     db.evalRun.aggregate({
       where: { trace: { experimentId }, evaluatorId: { in: gate.evaluators.map((g) => g.id) } },

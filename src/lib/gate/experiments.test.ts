@@ -23,7 +23,8 @@ describe("CI gate engine", { skip: !HAS_DB && "set TEST_DATABASE_URL and TEST_DI
   let NextRequest: typeof import("next/server").NextRequest;
   let orgId: string, projectId: string, otherProjectId: string, key: string, otherKey: string;
   const CASES = ["a", "b", "c", "d", "e"].map((k) => ({ key: k, input: `question ${k}`, expected: `answer ${k}` }));
-  const RULES = { evaluators: [{ name: "judge", minPassRate: 0.6, maxDrop: 0.1 }, { name: "nonempty", minPassRate: 1 }] };
+  // maxDrop is the Phase 1 name for an evaluator's delta, still accepted.
+  const RULES = { mode: "regression" as const, alpha: 0.05, delta: 0.05, evaluators: [{ name: "judge", minPassRate: 0.6, maxDrop: 0.1 }, { name: "nonempty", minPassRate: 1 }] };
 
   const post = (k: string, body: unknown) => traces.POST(new NextRequest("http://test/api/v1/traces", {
     method: "POST", headers: { authorization: `Bearer ${k}`, "content-type": "application/json" }, body: JSON.stringify(body),
@@ -31,13 +32,14 @@ describe("CI gate engine", { skip: !HAS_DB && "set TEST_DATABASE_URL and TEST_DI
   const caseTrace = (experimentId: string, caseKey: string, extra: Record<string, unknown> = {}) =>
     ({ name: "app.answer", input: `question ${caseKey}`, output: `answer ${caseKey}`, model: "m", experiment: { id: experimentId, caseKey }, ...extra });
 
-  /** Settle every queued run of an experiment: the judge passes the cases in `pass`. */
-  async function settle(experimentId: string, pass: string[]) {
+  /** Settle every queued run of an experiment: the judge passes the cases in `pass` (or where `pass` says so). */
+  async function settle(experimentId: string, pass: string[] | ((caseKey: string, repeat: number) => boolean)) {
     const runs = await db.evalRun.findMany({
-      where: { trace: { experimentId } }, select: { id: true, trace: { select: { caseKey: true } }, evaluator: { select: { name: true } } },
+      where: { trace: { experimentId } }, select: { id: true, trace: { select: { caseKey: true, repeatIndex: true } }, evaluator: { select: { name: true } } },
     });
+    const judge = typeof pass === "function" ? pass : (k: string) => pass.includes(k);
     for (const r of runs) {
-      const passed = r.evaluator.name === "nonempty" || pass.includes(r.trace.caseKey!);
+      const passed = r.evaluator.name === "nonempty" || judge(r.trace.caseKey!, r.trace.repeatIndex ?? 0);
       await db.evalRun.update({ where: { id: r.id }, data: { status: "done", passed, score: passed ? 1 : 0 } });
     }
   }
@@ -95,10 +97,10 @@ describe("CI gate engine", { skip: !HAS_DB && "set TEST_DATABASE_URL and TEST_DI
 
   test("experiments: unknown evaluator 422, identical request reused, CI budget all-or-nothing", async () => {
     await assert.rejects(
-      gate.createExperiment(projectId, { datasetVersionId: versionId, gate: { evaluators: [{ name: "nope", minPassRate: 1 }] }, onDefaultBranch: false, timeoutSeconds: 600, force: false }),
+      gate.createExperiment(projectId, { datasetVersionId: versionId, gate: { ...RULES, evaluators: [{ name: "nope", minPassRate: 1 }] }, onDefaultBranch: false, timeoutSeconds: 600, force: false, repeats: 1 }),
       (e: InstanceType<typeof gate.GateError>) => e.status === 422 && /unknown evaluator: nope/.test(e.message) && (e.details!.available as string[]).includes("judge"),
     );
-    const input = { datasetVersionId: versionId, gate: RULES, gitSha: "sha-budget", onDefaultBranch: false, timeoutSeconds: 600, force: false };
+    const input = { datasetVersionId: versionId, gate: RULES, gitSha: "sha-budget", onDefaultBranch: false, timeoutSeconds: 600, force: false, repeats: 1 };
     // 5 cases x 1 judge = 5 calls each; with 7 left only one of three concurrent creates fits.
     process.env.CI_JUDGE_DAILY_LIMIT = "7";
     try {
@@ -122,7 +124,7 @@ describe("CI gate engine", { skip: !HAS_DB && "set TEST_DATABASE_URL and TEST_DI
   let baseId: string;
 
   test("tagged traces: gate evaluators only, reference attached, duplicates and foreign keys refused", async () => {
-    const { experiment } = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "base", onDefaultBranch: true, timeoutSeconds: 600, force: false });
+    const { experiment } = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "base", onDefaultBranch: true, timeoutSeconds: 600, force: false, repeats: 1 });
     baseId = experiment.id;
     const first = await post(key, caseTrace(baseId, "a"));
     assert.equal(first.status, 202);
@@ -161,8 +163,8 @@ describe("CI gate engine", { skip: !HAS_DB && "set TEST_DATABASE_URL and TEST_DI
     assert.equal(done.baselineExperimentId, null);
   });
 
-  test("scoring against the baseline: a drop beyond maxDrop fails and names the regressed cases", async () => {
-    const { experiment } = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "pr", onDefaultBranch: false, timeoutSeconds: 600, force: false });
+  test("scoring against the baseline: paired comparison per evaluator, floors still apply, regressed cases named", async () => {
+    const { experiment } = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "pr", onDefaultBranch: false, timeoutSeconds: 600, force: false, repeats: 1 });
     for (const k of ["a", "b", "c", "d"]) await post(key, caseTrace(experiment.id, k));
     await post(key, caseTrace(experiment.id, "e", { status: "error", output: "" }));
     await gate.sealExperiment(projectId, experiment.id);
@@ -173,13 +175,43 @@ describe("CI gate engine", { skip: !HAS_DB && "set TEST_DATABASE_URL and TEST_DI
     assert.equal(v.status, "complete");
     assert.equal(v.verdict, "fail");
     assert.equal(v.baselineExperimentId, baseId);
-    const stats = v.stats as unknown as import("./threshold").GateStats;
+    const stats = v.stats as unknown as import("./paired").GateStats;
+    assert.equal(stats.version, 2);
     const judge = stats.evaluators.find((e) => e.name === "judge")!;
     assert.equal(judge.passRate, 0.6);
     assert.equal(judge.appErrors, 1);
-    assert.equal(judge.status, "fail", "60% is at the minimum, but a 40-point drop exceeds maxDrop 10%");
+    assert.equal(judge.delta, 0.1, "maxDrop was stored as this evaluator's delta");
+    assert.equal(judge.paired!.regressions, 2);
+    assert.ok(Math.abs(judge.paired!.p - 0.25) < 1e-12, "2 regressions, 0 improvements: p = 1/4");
+    assert.equal(judge.status, "pass", "two flips in five cases are not evidence of a regression");
+    assert.equal(stats.thresholdVerdict, "fail", "the fixed 10-point drop rule would have failed it");
     assert.deepEqual(stats.regressions.filter((r) => r.evaluator === "judge").map((r) => r.key), ["d", "e"]);
-    assert.equal(stats.evaluators.find((e) => e.name === "nonempty")!.status, "fail", "the errored case fails every evaluator");
+    assert.equal(stats.evaluators.find((e) => e.name === "nonempty")!.status, "fail", "the errored case fails every evaluator's floor");
+  });
+
+  test("repeats: budget times repeats, repeat index validated, seal lists missing answers, majority per case", async () => {
+    const { experiment } = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "rep", onDefaultBranch: false, timeoutSeconds: 600, force: false, repeats: 3 });
+    assert.equal(experiment.judgeCallsReserved, 15, "5 cases x 3 repeats x 1 judge");
+    const answer = (k: string, r: number) => post(key, { ...caseTrace(experiment.id, k), experiment: { id: experiment.id, caseKey: k, repeat: r } });
+    for (const r of [0, 1, 2]) assert.equal((await answer("a", r)).status, 202);
+    assert.equal((await answer("a", 1)).status, 200, "the same answer twice is a duplicate");
+    assert.equal((await answer("a", 3)).status, 422, "repeat out of range");
+    await assert.rejects(gate.sealExperiment(projectId, experiment.id), (e: { status: number; details: { missing: string[] } }) =>
+      e.status === 409 && e.details.missing.length === 12 && e.details.missing[0] === "b#0");
+    for (const k of ["b", "c", "d", "e"]) for (const r of [0, 1, 2]) assert.equal((await answer(k, r)).status, 202);
+    const sealed = await gate.sealExperiment(projectId, experiment.id);
+    assert.equal(sealed.expectedRuns, 30);
+    // d passes once in three (majority fail); e fails once in three (majority pass).
+    await settle(experiment.id, (k, r) => (k === "d" ? r === 0 : k === "e" ? r !== 2 : true));
+    assert.equal(await gate.tryCompleteExperiment(experiment.id), true);
+    await score.scoreExperiment(experiment.id);
+    const v = await gate.experimentView(projectId, experiment.id);
+    const judge = (v.stats as unknown as import("./paired").GateStats).evaluators.find((e) => e.name === "judge")!;
+    assert.equal(v.repeats, 3);
+    assert.equal(v.baselineExperimentId, baseId, "a single-answer baseline compares with a three-answer run, case by case");
+    assert.equal(judge.passed, 4);
+    assert.equal(judge.paired!.regressions, 1);
+    assert.equal(judge.repeatAgreement, 0.6);
   });
 
   test("experiment traces stay out of production views; the sweeper fails overdue runs", async () => {
@@ -187,12 +219,12 @@ describe("CI gate engine", { skip: !HAS_DB && "set TEST_DATABASE_URL and TEST_DI
     assert.equal((await projectTraces(projectId)).total, 0);
     assert.equal((await projectTraces(projectId, { experiment: baseId })).total, 5);
 
-    const { experiment } = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "late", onDefaultBranch: false, timeoutSeconds: 600, force: false });
+    const { experiment } = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "late", onDefaultBranch: false, timeoutSeconds: 600, force: false, repeats: 1 });
     await db.experiment.update({ where: { id: experiment.id }, data: { deadlineAt: new Date(Date.now() - 1000) } });
     const v = await gate.experimentView(projectId, experiment.id);
     assert.equal(v.status, "failed");
     assert.match(v.error!, /before the run was sealed/);
-    const retry = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "late", onDefaultBranch: false, timeoutSeconds: 600, force: false });
+    const retry = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "late", onDefaultBranch: false, timeoutSeconds: 600, force: false, repeats: 1 });
     assert.equal(retry.reused, false, "a failed run doesn't block a retry of the same commit");
     assert.notEqual(retry.experiment.id, experiment.id);
   });

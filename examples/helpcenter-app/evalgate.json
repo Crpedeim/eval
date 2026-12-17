@@ -5,10 +5,14 @@
   "concurrency": 4,
   "caseTimeoutSeconds": 90,
   "timeoutSeconds": 900,
+  "mode": "regression",
+  "alpha": 0.05,
+  "delta": 0.05,
+  "repeats": 1,
   "evaluators": [
-    { "name": "rag-groundedness", "minPassRate": 0.85, "maxDrop": 0.05 },
-    { "name": "correctness", "minPassRate": 0.8, "maxDrop": 0.05 },
-    { "name": "rag-citations", "minPassRate": 0.8, "maxDrop": 0.05 },
+    { "name": "rag-groundedness", "minPassRate": 0.85 },
+    { "name": "correctness", "minPassRate": 0.8 },
+    { "name": "rag-citations", "minPassRate": 0.8 },
     { "name": "output-not-empty", "minPassRate": 1 }
   ]
 }
