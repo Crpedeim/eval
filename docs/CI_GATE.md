@@ -1,10 +1,10 @@
 # CI gate: benchmark every push of your LLM app
 
 On each push, CI runs **your real app** over a fixed dataset. Every answer is sent as a
-trace and judged by evaluators from your project. The run then passes or fails against
-thresholds you set:
-- a minimum pass rate per evaluator;
-- a maximum drop compared with the last passing run on your default branch.
+trace and judged by evaluators from your project. The run then passes or fails:
+- against a minimum pass rate per evaluator, if you set one;
+- against the last passing run on your default branch, **case by case**, with a paired
+  statistical test, so judge noise doesn't fail your build and a real drop does.
 
 The CLI's exit code gates the merge.
 
@@ -31,17 +31,29 @@ your app's command     anything that reads a question on stdin and prints the an
   "concurrency": 4,
   "caseTimeoutSeconds": 90,
   "timeoutSeconds": 900,
+  "mode": "regression",
+  "alpha": 0.05,
+  "delta": 0.05,
+  "repeats": 1,
   "evaluators": [
-    { "name": "rag-groundedness", "minPassRate": 0.85, "maxDrop": 0.05 },
-    { "name": "correctness",      "minPassRate": 0.8,  "maxDrop": 0.05 },
+    { "name": "rag-groundedness", "minPassRate": 0.85 },
+    { "name": "correctness",      "minPassRate": 0.8 },
     { "name": "output-not-empty", "minPassRate": 1 }
   ]
 }
 ```
 
+| Field | Default | Meaning |
+|---|---|---|
+| `mode` | `regression` | `regression`: fail only on a significant **and** meaningful drop (bounds false alarms). `noninferiority`: pass only when shown not worse (bounds missed regressions). See below. |
+| `alpha` | 0.05 | The error rate the mode bounds: false alarms in `regression`, missed regressions in `noninferiority`. 0.001–0.2. |
+| `delta` | 0.05 | The smallest drop in pass rate that matters, in pass-rate units (0.05 = 5 points). An evaluator can override it with its own `delta`. |
+| `repeats` | 1 | Answer each case 1, 3 or 5 times and use each case's majority. Costs that many times more. |
+
 - `evaluators` are referenced by name. Create them in the dashboard (Evaluations → New
-  evaluator) or use the four RAG evaluators every project starts with. Each needs
-  `minPassRate`, `maxDrop` or both, each between 0 and 1.
+  evaluator) or use the four RAG evaluators every project starts with. Each may set
+  `minPassRate` (an absolute floor, 0–1) and `delta`. Phase 1's `maxDrop` is still
+  accepted, as that evaluator's `delta`.
 - A gate run queues **only** these evaluators on its traces, whatever their trace-name scope
   or paused state. Your project's other evaluators don't run on gate traces.
 
@@ -54,8 +66,8 @@ your app's command     anything that reads a question on stdin and prints the an
 
 **Your command** runs once per case, in the config file's directory:
 - **stdin:** the case `input`.
-- **Environment:** `EVALGATE_CASE_KEY`, `EVALGATE_CASE_JSON` (the whole case) and
-  `EVALGATE_EXPERIMENT_ID`. `EVALGATE_API_KEY` is blanked for your command.
+- **Environment:** `EVALGATE_CASE_KEY`, `EVALGATE_CASE_JSON` (the whole case),
+  `EVALGATE_REPEAT` (0-based, with `repeats` > 1) and `EVALGATE_EXPERIMENT_ID`. `EVALGATE_API_KEY` is blanked for your command.
 - **stdout:** either the answer as plain text, or one JSON object with any of the
   [trace fields](TRACING_API.md): `output` (required), `model`, `promptTokens`,
   `completionTokens`, `latencyMs`, `metadata`, `spans`. A RAG app should include a
@@ -75,7 +87,7 @@ EVALGATE_API_KEY=${{ secrets.EVALGATE_API_KEY }} npx tsx cli/evalgate.ts run \
 | Exit | Meaning |
 |---|---|
 | 0 | pass |
-| 1 | quality regression: an evaluator is below its minimum or dropped more than allowed |
+| 1 | quality regression: an evaluator is below its minimum, regressed significantly (`regression`), or was not shown non-inferior (`noninferiority`) |
 | 2 | the gate could not run: bad config, rejected key, CI judge budget exhausted, a timeout, the app's traces were refused, an evaluation that failed to run |
 
 Only runs on the default branch (`--ref` equal to `--default-branch`) that **pass** become
@@ -89,35 +101,66 @@ existing run, at no cost:
 
 ## How the verdict is computed
 
-For each gate evaluator:
-- **pass rate** = cases passed / cases with a verdict. App errors count as fails.
-- **Skipped** runs are reported but not counted, for example a RAG judge on a case whose
-  trace has no passages.
-- **Fail** if the pass rate is below `minPassRate`.
-- **Fail** if there is a comparable baseline and `pass rate − baseline pass rate < −maxDrop`.
-- **Comparable** means the same dataset version, and the evaluator's config hash is
-  unchanged. The hash covers type, config and the concrete judge model. A changed rubric
-  measures the rubric, not your change, so it is never compared.
-- **Error:** any evaluation that failed to run (infrastructure) makes the evaluator an error.
+**Per case.** For each gate evaluator, a case's result is its verdict, or with `repeats` > 1
+the majority of its repeats. An app error counts as a fail. **Skipped** runs (for example a
+RAG judge on a trace without passages) are reported but not counted. Any evaluation that
+failed to run (infrastructure) makes the evaluator an **error**.
+
+**Floor.** Fail if the pass rate is below `minPassRate`.
+
+**Against the baseline**, the last passing run on the default branch with the same dataset
+version. Only evaluators whose config hash is unchanged are compared: the hash covers type,
+config and the concrete judge model, and a changed rubric measures the rubric, not your
+change. Cases are paired by `key`:
+- **regressions** `r`: cases that went pass → fail; **improvements** `i`: fail → pass. Cases
+  that didn't change carry no information about the change and cancel out. That is what
+  pairing buys: case difficulty, the largest source of variance, drops out.
+- **p**: exact one-sided McNemar test, `P(X ≥ r)` for `X ~ Binomial(r + i, ½)`. Exact
+  because the chi-square approximation is poor at the handful of discordant cases a
+  40-case run has.
+- **change** and **interval**: the mean per-case change in pass rate and a paired bootstrap
+  over cases (4,000 resamples, seeded by the run id, so it is reproducible).
+
+**`regression` mode** (default) fails an evaluator when **both** hold:
+- `p`, Holm-adjusted across the gate's evaluators, is below `alpha`: confident the drop is
+  real. Before Holm, an evaluator whose `r + i` discordant cases can't reach significance
+  at all (`0.5^(r+i) ≥ alpha`, Tarone's restriction) is left out of the family, so an
+  assertion that never changes doesn't cost the others power;
+- the observed change is at most `−delta`: the drop is large enough to matter.
+
+It bounds **false alarms** at `alpha`. A small dataset can miss a real regression; the
+report's **MDE** says how small a drop it would catch.
+
+**`noninferiority` mode** passes an evaluator only when the bootstrap's (1 − `alpha`) lower
+bound of the change is above `−delta`, for every evaluator. Requiring all of them is an
+intersection–union test, valid at `alpha` with no multiplicity correction. It bounds
+**missed regressions**. A small dataset can fail when nothing changed: at 40 cases a single
+flipped case puts the lower bound at −0.075. With no comparable baseline, a pull-request run
+is **inconclusive** in this mode, and a default-branch run decides on its floors.
+
+**MDE** (minimum detectable effect): the smallest pass-rate drop `regression` mode would
+catch 80% of the time with this many cases, estimated by simulation. For now the noise level
+comes from this run's improvements; Phase 4 measures it from repeated identical runs.
+
+**Repeat agreement and ICC** (with `repeats` > 1): the share of cases whose repeats all
+agreed, and the intraclass correlation of the votes. A high ICC means more cases would help
+more than more repeats.
 
 The run's verdict:
 - **fail** if any evaluator failed;
-- otherwise **inconclusive** (exit 2) if any evaluator errored or had no verdicts;
+- otherwise **inconclusive** (exit 2) if any evaluator errored, had no verdicts, or (in
+  `noninferiority`) had no baseline;
 - otherwise **pass**.
 
-The output pairs cases by `key` with the baseline and lists every case that went from pass to
-fail (and back), with links to both traces.
-
-Phase 2 replaces the max-drop rule with a paired statistical test (exact McNemar on discordant
-cases, paired bootstrap, Holm correction), because a fixed drop threshold either fires on
-judge noise or misses small regressions.
+The output lists every case that went pass → fail (and back) with links to both traces,
+plus what Phase 1's fixed drop rule would have said when it disagrees.
 
 ## Cost and limits
 
 - **Judge budget.** Gate runs have their own daily judge budget per project:
   `CI_JUDGE_DAILY_LIMIT`, default 600 judge calls per UTC day. It is separate from the
   200/day for production traces.
-- **Reserved up front.** A run reserves `cases × judge evaluators` calls when it starts. If
+- **Reserved up front.** A run reserves `cases × repeats × judge evaluators` calls when it starts. If
   they don't fit, it is refused (`429`, exit 2) before your app runs, never half-judged.
   Assertions are free and not counted. Retries of a failed judge call are not counted again.
 - **Limits:** at most 2 gate runs in progress per project, and 8 evaluators per gate.
@@ -136,7 +179,7 @@ a `404`.
 |---|---|
 | `POST /api/v1/datasets/versions` `{name, cases}` | Registers an immutable, content-addressed version. The same cases in any order give the same version (`200`); a new version is `201`. |
 | `POST /api/v1/experiments` `{datasetVersionId, gate: {evaluators}, gitSha?, gitRef?, onDefaultBranch?, timeoutSeconds?, force?}` | Starts a run (`201`) or returns the identical one (`200`, `reused: true`). Errors: `422` unknown evaluator (the response lists the project's evaluators), `429` CI budget (`needed`, `remaining`), `409` too many runs in progress. |
-| `POST /api/v1/traces` with `experiment: {id, caseKey}` | One case's answer (see [TRACING_API.md](TRACING_API.md)). A repeated case returns the first trace (`200`, `duplicate: true`). Errors: `409` once the run is sealed, `422` for a key not in the dataset version. |
+| `POST /api/v1/traces` with `experiment: {id, caseKey, repeat?}` | One answer (see [TRACING_API.md](TRACING_API.md)); `repeat` is 0-based, default 0. The same answer twice returns the first trace (`200`, `duplicate: true`). Errors: `409` once the run is sealed, `422` for a key not in the dataset version or a repeat out of range. |
 | `POST /api/v1/experiments/:id/seal` | Every case is answered: judging and scoring proceed. `409` lists missing case keys. On Cloud Run this also starts the worker immediately, rather than at the next 15-minute drain. |
 | `GET /api/v1/experiments/:id` | Status (`running`, `sealed`, `scoring`, `complete`, `failed`), progress, verdict, and the full stats once complete. |
 

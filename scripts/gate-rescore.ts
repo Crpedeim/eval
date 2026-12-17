@@ -24,7 +24,7 @@ async function main() {
     const b = await findBaseline(e, e.evaluatorHashes as Record<string, string>);
     const baseline: Baseline | null = b ? { id: b.id, hashes: b.evaluatorHashes as Record<string, string>, results: await loadResults(b.id, storedGate(b).evaluators) } : null;
     // Phase 1 runs stored each evaluator's maxDrop; rescore with one gate-wide delta.
-    const rules = gate.evaluators.map(({ delta: _d, ...r }) => r);
+    const rules = gate.evaluators.map((r) => ({ ...r, delta: undefined }));
     const score = (mode: GateMode) => pairedGate(rules, candidate, baseline, { mode, alpha, delta, seed: e.id, onDefaultBranch: e.onDefaultBranch });
     const reg = score("regression"), ni = score("noninferiority");
     console.log(`\n${e.gitSha ?? e.id}${e.onDefaultBranch ? " (default branch)" : ""} · repeats ${e.repeats} · baseline ${baseline?.id ?? "none"}`);
