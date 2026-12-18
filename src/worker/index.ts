@@ -48,11 +48,11 @@ async function handleJob(data: EvalJobData) {
     const { result, evaluatorName } = await runEvaluator(traceId, evaluatorId);
     const durationMs = Date.now() - startedAt;
 
-    const { usage, ...verdict } = result;
+    const { usage, cached, ...verdict } = result;
     await db.evalRun.updateMany({
       where: { traceId, evaluatorId, status: "running" },
       data: {
-        status: "done", ...verdict, error: null,
+        status: "done", ...verdict, error: null, cached: cached ?? false,
         model: usage?.model ?? null,
         promptTokens: usage?.promptTokens ?? null,
         completionTokens: usage?.completionTokens ?? null,
@@ -63,7 +63,7 @@ async function handleJob(data: EvalJobData) {
 
     log.info("eval.done", {
       traceId, evaluatorId, evaluator: evaluatorName,
-      score: result.score, passed: result.passed, attempt, durationMs,
+      score: result.score, passed: result.passed, attempt, durationMs, ...(cached && { cached: true }),
       ...(usage && { model: usage.model, tokens: usage.promptTokens + usage.completionTokens, costUsd: usage.costUsd }),
     });
     await settled(traceId);

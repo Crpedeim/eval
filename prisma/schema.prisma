@@ -94,6 +94,7 @@ model Project {
   judgeUsage  JudgeUsage[]
   datasets    Dataset[]
   experiments Experiment[]
+  judgeCache  JudgeCache[]
 
   @@index([orgId])
 }
@@ -201,6 +202,8 @@ model EvalRun {
   latencyMs        Int?
   /// sha256 of the evaluator's type and config when this run was created (gate experiments).
   configHash       String?
+  /// The verdict came from the judge cache: no model call, no cost.
+  cached           Boolean    @default(false)
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
   trace            Trace      @relation(fields: [traceId], references: [id], onDelete: Cascade)
@@ -418,4 +421,28 @@ model Experiment {
 model DrainRequest {
   id          Int      @id @default(1)
   requestedAt DateTime
+}
+
+/// A judge verdict, content-addressed per project: key = sha256 of the evaluator's config hash
+/// (type, config, concrete judge model), exactly what the judge was shown, and the sample index
+/// (the repeat). Same key, same verdict, no model call. Used by CI gate runs only.
+model JudgeCache {
+  id               String    @id @default(cuid())
+  projectId        String
+  key              String
+  score            Float
+  passed           Boolean
+  reasoning        String
+  model            String
+  /// What the original call cost, so a hit can report what it saved.
+  promptTokens     Int
+  completionTokens Int
+  costUsd          Decimal   @db.Decimal(14, 8)
+  hits             Int       @default(0)
+  lastHitAt        DateTime?
+  createdAt        DateTime  @default(now())
+  project          Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, key])
+  @@index([createdAt])
 }

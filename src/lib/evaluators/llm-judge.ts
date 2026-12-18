@@ -166,4 +166,8 @@ export const llmJudgeEvaluator: EvaluatorImpl<JudgeConfig> = {
   needsRag: usesRag,
   callsModel: () => true,
   run: (ctx, config) => runJudge(ctx, config, getJudgeProvider()),
+  cacheMaterial: (ctx, config) => ({
+    system: config.mode === "context_relevance" ? CONTEXT_SYSTEM : SYSTEM,
+    prompt: judgePrompt(ctx, config),
+  }),
 };

@@ -26,6 +26,8 @@ export type EvalResult = {
   passed: boolean;
   reasoning: string;
   usage?: EvalUsage;
+  /** The verdict came from the judge cache (no model call). */
+  cached?: boolean;
 };
 
 /**
@@ -48,4 +50,6 @@ export interface EvaluatorImpl<C = unknown> {
   /** True if run() calls a model; such runs count toward the project's daily judge limit. */
   callsModel(config: C): boolean;
   run(ctx: EvalContext, config: C): Promise<EvalResult>;
+  /** Exactly what a model-calling evaluator shows the model, for the judge cache key. */
+  cacheMaterial?(ctx: EvalContext, config: C): unknown;
 }

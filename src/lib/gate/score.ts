@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { releaseCiJudgeCalls } from "../judge-usage";
 import { db } from "../db";
 import { log } from "../logger";
 import { storedGate } from "./experiments";
@@ -72,27 +73,37 @@ export async function scoreExperiment(experimentId: string) {
   const stats = pairedGate(gate.evaluators, candidate, baseline, {
     mode: gate.mode, alpha: gate.alpha, delta: gate.delta, seed: e.id, onDefaultBranch: e.onDefaultBranch,
   });
-  const [judge, app] = await Promise.all([
-    db.evalRun.aggregate({
-      where: { trace: { experimentId }, evaluatorId: { in: gate.evaluators.map((g) => g.id) } },
-      _sum: { costUsd: true, promptTokens: true, completionTokens: true },
-      _count: { model: true },
-    }),
+  const judgeIds = gate.evaluators.filter((g) => g.callsModel).map((g) => g.id);
+  const runsOf = { trace: { experimentId }, evaluatorId: { in: judgeIds } };
+  const [judge, hits, calledOrTried, app] = await Promise.all([
+    db.evalRun.aggregate({ where: { ...runsOf, cached: false }, _sum: { costUsd: true }, _count: { model: true } }),
+    db.evalRun.count({ where: { ...runsOf, cached: true, status: "done" } }),
+    // Runs that may have reached the model: everything not answered by the cache or skipped.
+    db.evalRun.count({ where: { ...runsOf, cached: false, status: { in: ["done", "failed"] } } }),
     db.trace.aggregate({ where: { experimentId }, _sum: { costUsd: true } }),
   ]);
+  const refund = Math.max(0, e.judgeCallsReserved - calledOrTried);
   const extra = {
     judgeCalls: judge._count.model,
+    cacheHits: hits,
+    cacheHitRate: hits + judge._count.model > 0 ? hits / (hits + judge._count.model) : null,
+    judgeCallsReserved: e.judgeCallsReserved,
+    judgeCallsRefunded: refund,
     judgeCostUsd: Number(judge._sum.costUsd ?? 0),
     appCostUsd: Number(app._sum.costUsd ?? 0),
     durationMs: Date.now() - e.createdAt.getTime(),
   };
-  const done = await db.experiment.updateMany({
-    where: { id: experimentId, status: "scoring" },
-    data: {
-      status: "complete", verdict: stats.verdict, baselineExperimentId: stats.baselineId,
-      stats: { ...stats, ...extra } as unknown as Prisma.InputJsonValue,
-      costUsd: extra.judgeCostUsd, completedAt: new Date(),
-    },
+  const done = await db.$transaction(async (tx) => {
+    const r = await tx.experiment.updateMany({
+      where: { id: experimentId, status: "scoring" },
+      data: {
+        status: "complete", verdict: stats.verdict, baselineExperimentId: stats.baselineId,
+        stats: { ...stats, ...extra } as unknown as Prisma.InputJsonValue,
+        costUsd: extra.judgeCostUsd, completedAt: new Date(),
+      },
+    });
+    if (r.count) await releaseCiJudgeCalls(tx, e.projectId, e.createdAt, refund);
+    return r;
   });
   if (done.count) log.info("gate.experiment_scored", { experimentId, verdict: stats.verdict, regressions: stats.regressions.length, ...extra });
 }

@@ -1,5 +1,7 @@
 import { db } from "../db";
 import { PermanentError } from "../errors";
+import { evaluatorConfigHash } from "../gate/config";
+import { cachedVerdict, judgeCacheEnabled, judgeCacheKey, storeVerdict } from "../judge-cache";
 import { reserveJudgeCall } from "../judge-usage";
 import { getEvaluator } from ".";
 import { ragContext } from "./context";
@@ -28,7 +30,7 @@ export async function evaluateTrace(evaluator: EvaluatorRow, traceId: string): P
 
   const trace = await db.trace.findUnique({
     where: { id: traceId },
-    select: { projectId: true, input: true, output: true, model: true, metadata: true, experimentId: true, status: true },
+    select: { projectId: true, input: true, output: true, model: true, metadata: true, experimentId: true, repeatIndex: true, status: true },
   });
   if (!trace) throw new PermanentError(`trace ${traceId} not found`);
   if (trace.projectId !== evaluator.projectId) throw new PermanentError("trace and evaluator are in different projects");
@@ -52,8 +54,16 @@ export async function evaluateTrace(evaluator: EvaluatorRow, traceId: string): P
     throw new SkipEvaluation(LIMIT_REACHED);
   }
 
-  return impl.run(
-    { input: trace.input, output: trace.output, model: trace.model, metadata: trace.metadata, rag },
-    config
-  );
+  const ctx = { input: trace.input, output: trace.output, model: trace.model, metadata: trace.metadata, rag };
+  // Gate runs reuse an identical judgment (same evaluator config, model, prompt and repeat).
+  const cacheKey = trace.experimentId && impl.callsModel(config) && impl.cacheMaterial && judgeCacheEnabled()
+    ? judgeCacheKey(evaluatorConfigHash(evaluator.type, evaluator.config), impl.cacheMaterial(ctx, config), trace.repeatIndex ?? 0)
+    : null;
+  if (cacheKey) {
+    const hit = await cachedVerdict(evaluator.projectId, cacheKey);
+    if (hit) return hit;
+  }
+  const result = await impl.run(ctx, config);
+  if (cacheKey) await storeVerdict(evaluator.projectId, cacheKey, result);
+  return result;
 }

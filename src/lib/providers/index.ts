@@ -16,6 +16,11 @@ export function getJudgeProvider(): JudgeProvider {
   return cached;
 }
 
+/** Tests only: replace the judge provider (null restores the configured one). */
+export function setJudgeProviderForTests(p: JudgeProvider | null) {
+  cached = p;
+}
+
 let generator: GenerationProvider | null = null;
 
 export function getGenerationProvider(): GenerationProvider {

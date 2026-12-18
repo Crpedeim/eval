@@ -153,6 +153,7 @@ type Stats = {
   regressions: { key: string; evaluator: string; from: { score: number | null; traceId: string }; to: { score: number | null; traceId: string } }[];
   improvements: unknown[];
   judgeCalls?: number; judgeCostUsd?: number; appCostUsd?: number; durationMs?: number;
+  cacheHits?: number; cacheHitRate?: number | null; judgeCallsRefunded?: number;
 };
 type View = {
   id: string; projectId: string; status: string; verdict: string | null; error: string | null;
@@ -213,7 +214,8 @@ function report(base: string, v: View) {
     "",
     `  ${s.verdict.toUpperCase()}: ${s.summary}`,
     ...(s.thresholdVerdict && s.thresholdVerdict !== s.verdict ? [`  (a fixed ${s.delta.toFixed(2)} drop threshold would have said ${s.thresholdVerdict.toUpperCase()})`] : []),
-    `  Judge calls ${s.judgeCalls ?? "?"} · judges ${usd(s.judgeCostUsd)} · app ${usd(s.appCostUsd)} · ${s.durationMs !== undefined ? `${(s.durationMs / 1000).toFixed(0)} s` : ""}`,
+    `  Judge calls ${s.judgeCalls ?? "?"}${s.cacheHits !== undefined ? ` · cache hits ${s.cacheHits}${s.cacheHitRate != null ? ` (${Math.round(s.cacheHitRate * 100)}%)` : ""}` : ""} · judges ${usd(s.judgeCostUsd)} · app ${usd(s.appCostUsd)} · ${s.durationMs !== undefined ? `${(s.durationMs / 1000).toFixed(0)} s` : ""}`,
+    ...(s.judgeCallsRefunded ? [`  ${s.judgeCallsRefunded} reserved judge call${s.judgeCallsRefunded === 1 ? "" : "s"} not needed, returned to the CI budget`] : []),
     `  ${base}/projects/${v.projectId}/traces?experiment=${v.id}`,
     "",
   );

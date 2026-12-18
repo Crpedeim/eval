@@ -189,6 +189,92 @@ describe("CI gate engine", { skip: !HAS_DB && "set TEST_DATABASE_URL and TEST_DI
     assert.equal(stats.evaluators.find((e) => e.name === "nonempty")!.status, "fail", "the errored case fails every evaluator's floor");
   });
 
+  test("judge cache: an identical answer reuses the verdict; a changed answer, rubric or repeat, or a production trace, calls the judge", async () => {
+    const { evaluateTrace } = await import("../evaluators/run");
+    const { setJudgeProviderForTests } = await import("../providers");
+    let calls = 0;
+    setJudgeProviderForTests({
+      name: "fake", model: "fake-judge",
+      complete: async (req) => { calls++; return { model: req.model ?? "fake-judge", data: { reasoning: `call ${calls}`, score: 0.9 }, usage: { promptTokens: 10, completionTokens: 5, thoughtsTokens: 0 }, latencyMs: 1 }; },
+    });
+    const created: string[] = [];
+    let prodTraceId: string | undefined;
+    try {
+      const judge = await db.evaluator.findFirstOrThrow({ where: { projectId, name: "judge" } });
+      const answer = async (sha: string, k: string, output: string, repeats = 1, repeat = 0) => {
+        let ex = await db.experiment.findFirst({ where: { projectId, gitSha: sha } });
+        if (!ex) {
+          ex = (await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: sha, onDefaultBranch: false, timeoutSeconds: 600, force: false, repeats })).experiment;
+          created.push(ex.id);
+        }
+        const r = await post(key, { ...caseTrace(ex.id, k, { output }), experiment: { id: ex.id, caseKey: k, repeat } });
+        return (await r.json()).id as string;
+      };
+      const first = await evaluateTrace(judge, await answer("cache-1", "a", "same answer"));
+      assert.equal(calls, 1);
+      assert.equal(first.cached, undefined);
+      assert.equal(first.reasoning, "call 1");
+
+      const hit = await evaluateTrace(judge, await answer("cache-2", "a", "same answer"));
+      assert.equal(calls, 1, "same evaluator, same prompt, other run: no model call");
+      assert.equal(hit.cached, true);
+      assert.deepEqual([hit.score, hit.passed, hit.reasoning, hit.usage!.costUsd], [first.score, first.passed, "call 1", 0]);
+      await db.experiment.delete({ where: { id: created[0] } }); // at most 2 open runs per project
+
+      await evaluateTrace(judge, await answer("cache-2", "b", "a different answer"));
+      assert.equal(calls, 2, "a changed answer is judged");
+
+      const edited = await db.evaluator.update({ where: { id: judge.id }, data: { config: { rubric: "Is it right? Be strict." } } });
+      try {
+        await evaluateTrace(edited, (await db.trace.findFirstOrThrow({ where: { experimentId: created[1], caseKey: "a" } })).id);
+        assert.equal(calls, 3, "a changed rubric never hits an old verdict");
+      } finally {
+        await db.evaluator.update({ where: { id: judge.id }, data: { config: judge.config as object } });
+      }
+
+      // Repeats keep their own verdicts: repeat 1 of an identical answer is judged once, then cached.
+      await evaluateTrace(judge, await answer("cache-r", "a", "same answer", 3, 1));
+      assert.equal(calls, 4);
+      const rep0 = await evaluateTrace(judge, await answer("cache-r", "a", "same answer", 3, 0));
+      assert.equal(rep0.cached, true, "repeat 0 matches the single-answer runs' sample 0");
+      assert.equal(calls, 4);
+
+      const prod = await post(key, { name: "app.answer", input: "question a", output: "same answer", model: "m" });
+      prodTraceId = (await prod.json()).id;
+      await evaluateTrace(judge, prodTraceId!);
+      assert.equal(calls, 5, "production traces are never served from the cache");
+
+      const rows = await db.judgeCache.findMany({ where: { projectId }, orderBy: { createdAt: "asc" } });
+      assert.equal(rows.length, 4, "one entry per distinct (config, prompt, sample)");
+      assert.equal(rows[0].hits, 2);
+    } finally {
+      setJudgeProviderForTests(null);
+      await db.experiment.deleteMany({ where: { id: { in: created } } });
+      if (prodTraceId) await db.trace.delete({ where: { id: prodTraceId } });
+    }
+  });
+
+  test("scoring gives unused reserved judge calls back to the CI budget, once", async () => {
+    const day = async () => (await db.$queryRaw<{ ciCalls: number }[]>`select "ciCalls" from "JudgeUsage" where "projectId" = ${projectId} and "day" = (now() at time zone 'utc')::date`)[0]?.ciCalls ?? 0;
+    const before = await day();
+    const { experiment } = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "refund", onDefaultBranch: false, timeoutSeconds: 600, force: false, repeats: 1 });
+    assert.equal(await day(), before + 5);
+    for (const k of ["a", "b", "c", "d"]) await post(key, caseTrace(experiment.id, k));
+    await post(key, caseTrace(experiment.id, "e", { status: "error", output: "" }));
+    await gate.sealExperiment(projectId, experiment.id);
+    await settle(experiment.id, ["a", "b", "c", "d", "e"]);
+    // Two judge verdicts came from the cache; e's judge run was skipped (the app failed).
+    await db.evalRun.updateMany({ where: { trace: { experimentId: experiment.id, caseKey: { in: ["a", "b"] } }, evaluator: { name: "judge" } }, data: { cached: true } });
+    await db.evalRun.updateMany({ where: { trace: { experimentId: experiment.id, caseKey: "e" }, evaluator: { name: "judge" } }, data: { status: "skipped", passed: null, score: null } });
+    assert.equal(await gate.tryCompleteExperiment(experiment.id), true);
+    await score.scoreExperiment(experiment.id);
+    await score.scoreExperiment(experiment.id); // a retried score job finds it complete and does nothing
+    const stats = (await gate.experimentView(projectId, experiment.id)).stats as unknown as { cacheHits: number; cacheHitRate: number; judgeCallsRefunded: number };
+    assert.equal(stats.cacheHits, 2);
+    assert.equal(stats.judgeCallsRefunded, 3, "5 reserved, 2 cached, 1 skipped: 2 may have reached the model");
+    assert.equal(await day(), before + 2, "5 reserved, 3 returned, once");
+  });
+
   test("repeats: budget times repeats, repeat index validated, seal lists missing answers, majority per case", async () => {
     const { experiment } = await gate.createExperiment(projectId, { datasetVersionId: versionId, gate: RULES, gitSha: "rep", onDefaultBranch: false, timeoutSeconds: 600, force: false, repeats: 3 });
     assert.equal(experiment.judgeCallsReserved, 15, "5 cases x 3 repeats x 1 judge");

@@ -76,3 +76,15 @@ export async function reserveCiJudgeCalls(
     where "projectId" = ${projectId} and "day" = (now() at time zone 'utc')::date`;
   return { ok: false, remaining: Math.max(0, limit - (used[0]?.ciCalls ?? 0)), limit };
 }
+
+/**
+ * Give back CI judge calls a gate run reserved but didn't make (judge-cache hits, app errors),
+ * to the day they were reserved. Inside the caller's transaction, which also completes the
+ * run, so a retried score job can't refund twice.
+ */
+export async function releaseCiJudgeCalls(tx: Prisma.TransactionClient, projectId: string, reservedAt: Date, n: number) {
+  if (n <= 0) return;
+  await tx.$executeRaw`
+    update "JudgeUsage" set "ciCalls" = greatest("ciCalls" - ${n}, 0)
+    where "projectId" = ${projectId} and "day" = (${reservedAt}::timestamptz at time zone 'utc')::date`;
+}
