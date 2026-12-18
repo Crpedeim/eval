@@ -597,6 +597,9 @@ production row counts unchanged by the migration.
 Found:
 - **A wrong test, not wrong code.** A cache integration test passed a stale evaluator row
   after editing its rubric. The worker always re-reads the evaluator, so the code was right.
-- **Blocked:** the Gemini key's prepaid credits ran out (HTTP 402). The live "re-run makes 0
-  judge calls" check waits for a top-up. Re-run it with a new `--sha`, because `p3-v1-main`
-  holds the stored app-error failure.
+- **Credits ran out once.** The Gemini key's prepaid credits ran out (HTTP 402). The gate
+  failed that run cleanly and refunded it; after a top-up the live checks ran.
+- **The unchanged app wasn't repeatable.** At temperature 0 it gave 54 judge calls rather
+  than 0, because Gemini reworded 27 of 40 answers. With a fixed `seed`, the unchanged re-run
+  made **0 judge calls (80/80 hits)**. The sample app now sets a seed, and the contract tells
+  users to do the same.

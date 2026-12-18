@@ -176,6 +176,12 @@ Beyond cost, an answer that didn't change gets the baseline's verdict, so it can
 judge noise. Discordant cases then come from answers that actually changed. That raises the
 paired test's power; its false-alarm rate was already bounded, so it barely moves.
 
+**Make your app's answers repeatable**, or the cache can't help. It only reuses verdicts on
+byte-identical answers. Gemini at temperature 0 is *not* deterministic: two runs of the
+unchanged sample app reworded 27 of 40 answers and hit the cache 26 times out of 80. With
+`seed` fixed as well (`generationConfig: { temperature: 0, seed: 7 }`), the next unchanged
+run hit 80 of 80.
+
 When a run is scored, reserved judge calls it didn't use (cache hits, cases where the app
 failed) go back to the day's CI budget. This happens in the same transaction that completes
 the run, so it happens once. Runs that time out or fail are not refunded. The report shows

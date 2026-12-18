@@ -68,7 +68,10 @@ async function generate(system, prompt) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0, thinkingConfig },
+      // A fixed seed with temperature 0 makes the answers repeatable: without it, 27 of 40
+      // answers were reworded between two runs of the same app, and the gate's judge cache
+      // can only reuse verdicts on identical answers.
+      generationConfig: { temperature: 0, seed: 7, thinkingConfig },
     }),
     signal: AbortSignal.timeout(60_000),
   });

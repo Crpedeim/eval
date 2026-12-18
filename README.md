@@ -491,10 +491,28 @@ behaviour is the thing worth gating.
 ### Judge cache (Phase 3)
 
 Gate runs reuse a verdict when the evaluator config, judge model, everything the judge was
-shown, and the repeat index are identical. A re-run of an unchanged app should need no judge
-calls, and an unchanged answer can't flip on judge noise, which raises the paired test's
-power. Reserved budget that a run didn't use is returned when it is scored. Contract:
-[docs/CI_GATE.md](docs/CI_GATE.md#judge-cache).
+shown, and the repeat index are identical. An unchanged answer can't flip on judge noise,
+which raises the paired test's power. Reserved budget that a run didn't use is returned when
+it is scored. Contract: [docs/CI_GATE.md](docs/CI_GATE.md#judge-cache).
+
+Measured live (revision `eval-web-00010`, 40 cases, 2 judge evaluators = 80 judge calls
+uncached):
+
+| Run | Verdict | Judge calls | Cache hits | Judges | Reserved calls returned |
+|---|---|---|---|---|---|
+| v1 on `main` (fills the cache) | pass | 80 | 0 | $0.0896 | 0 |
+| v1 again on a PR, **no seed** | pass | 54 | 26 (33%) | $0.0652 | 26 |
+| v1 on `main`, temperature 0 **+ seed 7** | pass | 30 | 50 (63%) | $0.0407 | 50 |
+| v1 again on a PR, seeded | pass | **0** | **80 (100%)** | **$0** | 80 |
+| top-1 retrieval on a PR, seeded | **fail** (correctness 5 / 0, p = 0.031) | 64 | 16 (20%) | $0.0833 | 16 |
+
+- **The cache was exact.** In the unseeded re-run, 13 answers were identical and 27 reworded. All
+  26 possible hits on the identical answers were hits, and there were none on the reworded ones.
+- **Temperature 0 isn't enough** for Gemini; a fixed seed made the sample app repeatable.
+- **Cutting retrieval changes the passages** in almost every prompt, so the groundedness judge,
+  which sees them, got few hits.
+- **Totals reconcile:** the day's CI budget used was 228, equal to the calls actually made.
+  The cache holds 228 entries with 172 hits.
 
 ### The paired gate (Phase 2)
 

@@ -501,7 +501,7 @@ The worker is the only thing that costs money while the site is idle.
   live runs had added: traces 6,971, spans 1,351, evaluators 28, eval runs 19,558,
   projects 8, documents 6, chunks 110.
 
-## 11. 2026-12-18: CI gate, Phase 3 (judge cache) **[built and tested; live check blocked]**
+## 11. 2026-12-18: CI gate, Phase 3 (judge cache) **[ran]**
 
 - **The cache:** content-addressed per project. The key is sha256 of the evaluator config hash
   (which includes the concrete judge model), the exact system prompt and prompt the judge
@@ -511,19 +511,26 @@ The worker is the only thing that costs money while the site is idle.
 - **Refunds:** reserved CI judge calls a run didn't use go back to the budget once, in the
   transaction that completes the run.
 - **Tests:**
-  - 2 unit tests: key sensitivity, and the judge material ignores gate bookkeeping.
-  - 2 integration tests on bench with an injected judge provider:
-    - an identical answer in another run makes no model call;
-    - a changed answer, a changed rubric or another repeat index calls the judge;
-    - production traces are never served from the cache;
-    - 4 entries for 4 distinct keys;
-    - scoring refunded 3 of 5 reserved calls, once, across a retried score job.
-  - The full suite passes 120/120.
+  - 2 unit tests, plus 2 integration tests on bench with an injected judge;
+  - scoring refunded 3 of 5 reserved calls exactly once, across a retried score job;
+  - the full suite passes 120/120.
 - **Production:**
   - migration `20261218100000_judge_cache`: row counts identical before and after (traces
     7,171, spans 1,751, evaluators 28, eval runs 20,358, projects 8, API keys 6,
     experiments 6);
-  - revision `eval-web-00010`; `/`, `/demo`, `/demo/traces` and `/demo/evaluations` return 200.
-- **Live check not done.** The first live run (v1 on main) failed with 40 app errors because
-  the Gemini key in `.env` returns 402 "prepayment credits are depleted". The gate handled it
-  as designed: exit 1, no judge calls, and all 80 reserved calls returned to the CI budget.
+  - revision `eval-web-00010`.
+- **Live runs** (40 cases, 80 judge calls uncached):
+  - v1 on main: 80 calls, 0 hits, $0.0896.
+  - v1 re-run on a PR, unseeded: 54 calls, 26 hits. 27 of 40 answers had been reworded at
+    temperature 0; the cache hit all 26 identical-answer judgments and none of the others.
+  - A fixed seed made the sample app repeatable: 5 of 5 identical pairs with a seed, 0 of 5
+    without.
+  - Seeded v1 on main: 30 calls, 50 hits, $0.0407.
+  - **Seeded v1 re-run on a PR: 0 judge calls, 80 hits (100%), $0 judging, 80 reserved calls
+    returned.**
+  - Seeded top-1 retrieval: fail, exit 1. Correctness 5 regressed / 0 improved, p (Holm) =
+    0.031. 64 calls, 16 hits.
+  - The day's CI budget was 228, equal to the calls actually made. The cache holds 228
+    entries with 172 hits. No temporary key left.
+- **Incident:** an earlier live run hit Gemini HTTP 402 (prepaid credits depleted). It made
+  40 app errors, exit 1, no judge calls, and all 80 reserved calls were returned.
