@@ -603,3 +603,26 @@ Found:
   than 0, because Gemini reworded 27 of 40 answers. With a fixed `seed`, the unchanged re-run
   made **0 judge calls (80/80 hits)**. The sample app now sets a seed, and the contract tells
   users to do the same.
+
+## CI gate Phase 4: validation harness (2026-12-18)
+
+Built:
+- `scripts/validation/collect.ts`: the 8-pass noise model; read-only, resumable, and it stops
+  on billing errors.
+- `scripts/validation/live-runs.ts`.
+- `scripts/validation/simulate.ts`, which writes `docs/VALIDATION.md` and
+  `data/validation/results.json`.
+- `src/lib/gate/validation.ts`, which runs the production gates on simulated runs, plus an
+  unpaired Fisher baseline.
+- A `verdictOnly` option on `pairedGate`.
+- A harness-only `judgeLimit: false` option on `evaluateTrace`.
+
+Checks: 5 new unit tests; full suite 125/125 (bench); lint clean.
+
+Found:
+- The sample app's judge is nearly deterministic (one case of 40 had mixed verdicts), so A/A
+  can't separate the rules on it. That is now said in the README instead of claiming the
+  threshold fires on noise.
+- The TriageAI noise model was lost partway, when credits ran out and the collector only
+  saved at the end. It now saves progress, resumes, and stops at once on a 402. More credits
+  aren't available, so Phase 4 is finished with one dataset.

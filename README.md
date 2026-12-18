@@ -488,6 +488,34 @@ from the passages / say you don't know" instruction **did not** degrade Flash: o
 still declined all 5 unanswerable questions, and the gate passed it, correctly. What changes
 behaviour is the thing worth gating.
 
+### Validation (Phase 4)
+
+[docs/VALIDATION.md](docs/VALIDATION.md) is generated from measured data by
+`scripts/validation/simulate.ts`. With fixed seeds, re-running it reproduces every number.
+
+- **The noise model:** I judged the sample app's 40 v1 answers and its 40 top-1 answers 8 times each, with
+  the cache off: 1,280 judge calls, $1.53. The judge is nearly deterministic. One case of 40 had
+  mixed verdicts (`apps-linux`, correctness 6/8); every other case got the same verdict all 8 times.
+- **A/A, 20,000 simulated comparisons per size:** 0% false alarms for the Phase 1 threshold, an
+  unpaired Fisher test, the paired gate and paired + cache, at 40, 80 and 160 cases. With
+  noise this small no rule fires, so this data can't show the threshold's weakness.
+- **Pairing, against the real degraded app** (all 40 answers swapped for top-1 retrieval's,
+  correctness −13 points): paired **87.7%** detection vs unpaired **36.7%**.
+- **The cache raises power.** With 6 of 40 answers made to fail correctness: paired + cache
+  **100%** vs paired 84.4%. At 160 cases with a 5-point drop: 95.0% vs 65.2%. Without the
+  cache, a noise flip in the other direction can hide a real regression.
+- **The 40-case floor is real:** 4 regressions can never be significant at α = 0.05, so
+  detection is 0% with the cache and 17.6% without it, the latter only when noise adds a fifth.
+  The gate's reported MDE (0.16–0.17) agrees with where the harness crosses 80%: between a
+  10-point (17.6%) and a 15-point (84.4%) drop.
+- **Reality check:**
+  - 28 real pass-vs-pass pairs had the spread the independent-noise model predicts (SD 0.50
+    real, 0.48 simulated), and the gates made 0 false alarms on the 56 ordered real pairs;
+  - 10 pairs of live runs of the unchanged app had 0 discordant verdicts, against 0.38
+    predicted for the one pair judged fresh.
+- **Not done:** a noisier dataset (TriageAI) was started but stopped when the judge's prepaid
+  credits ran out, and non-inferiority wasn't simulated. Limits are listed in the report.
+
 ### Judge cache (Phase 3)
 
 Gate runs reuse a verdict when the evaluator config, judge model, everything the judge was
@@ -516,8 +544,10 @@ uncached):
 
 ### The paired gate (Phase 2)
 
-A fixed "fail if the pass rate dropped more than 5 points" fires on judge noise at 40 cases (3
-flipped cases is 7.5 points) and can't tell noise from a real drop. Phase 2 compares each case
+A fixed "fail if the pass rate dropped more than 5 points" can't tell noise from a real drop: at
+40 cases, 3 cases flipping by chance is already 7.5 points. (How often that happens depends on
+the judge: on the sample app's near-deterministic judge it didn't happen at all. See the
+validation below.) Phase 2 compares each case
 with itself on the baseline:
 
 - **Exact one-sided McNemar** on the discordant cases: `r` went pass → fail, `i` fail → pass,

@@ -114,3 +114,25 @@ with regenerated answers. Judge noise predicts the discordance shown, from the u
 | p3-v1-pr-unchanged vs p3-v1-pr-seeded | 22/40 | 80 | 0 | 0.00 | none |
 | p3-v1-main-seeded vs p3-v1-pr-seeded | 40/40 | 80 | 0 | 0.00 | none |
 
+## Checking the reported MDE
+
+At 40 cases the gate reports an MDE of 0.16–0.17: the smallest drop it catches 80% of the time.
+The harness puts the 80% point between d = 0.10 (paired 17.6%) and d = 0.15 (paired 84.4%, paired+cache 100.0%).
+So the reported MDE is consistent, and slightly conservative.
+
+## Limitations
+
+- **One easy dataset.** The help-center judge is almost deterministic: one case of 40 has
+  mixed verdicts, and pass rates are 0.95–1.00. So the A/A experiment can't separate the
+  rules: none of them fires on noise this small. The claim that a fixed threshold fires on judge
+  noise is **not shown** by this data. A noisier dataset (TriageAI, graded scores) was
+  started, but stopped when the judge's prepaid credits ran out, and isn't included.
+- **Larger sizes resample the same 40 cases.** Sizes 80 and 160 draw with replacement, which
+  assumes more cases would look like these.
+- **Judge noise only.** The noise model judges fixed answers. Live runs also regenerate answers.
+  The live check covers that: 10 real pairs, 0 discordant verdicts, against 0.38 predicted for
+  the one pair where any noisy verdict was judged fresh. Ten pairs can't measure a 5%
+  false-alarm rate. What they show is that the live runs are no noisier than the model.
+- **Regression mode only.** Non-inferiority needs the bootstrap interval in every trial, and
+  wasn't simulated.
+

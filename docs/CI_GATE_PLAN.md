@@ -30,7 +30,7 @@ Decisions (agreed):
 | **1. Gate end to end** (done, 2026-12-16) | Datasets, experiments, the CLI that runs your app, threshold verdicts, exit codes, immediate worker start | A push of the sample app gives pass / pass / fail for v1 / reworded / degraded from a terminal, against the live site |
 | **2. Paired statistical gate** (done, 2026-12-17) | Judge repeats, exact McNemar on discordant cases, paired bootstrap, regression and non-inferiority modes, Holm vs intersection-union, minimum detectable effect | Fixtures with a known regression fail, and without one pass; the max-drop rule is retired |
 | **3. Judge cache** (done, 2026-12-18) | Content-addressed per project (evaluator config hash, judge model, input, output, expected); a `cached` flag; hit rate | Re-running an unchanged app makes 0 judge calls |
-| 4. Validation harness | Noise model (each case judged 8×), simulated A/A for threshold vs unpaired vs paired, power with injected regressions (unpaired → paired → paired + cache), check against live runs | Every resume number is measured |
+| **4. Validation harness** (done on one dataset, 2026-12-18) | Noise model (each case judged 8×), simulated A/A for threshold vs unpaired vs paired, power with injected regressions (unpaired → paired → paired + cache), check against live runs | Every resume number is measured |
 | 5. CI integration | GitHub Action, PR comment with per-case regressions, demo repo with three real PRs, Experiments page in the dashboard | Three PRs show green / red (cases named) / green with 0 judge calls |
 | 6. Stretch | Sequential early stopping (truncated SPRT), prompt-file mode, judge-drift re-judging, provider token buckets | — |
 
