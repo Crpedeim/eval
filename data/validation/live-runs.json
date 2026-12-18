@@ -1,0 +1,4442 @@
+[
+ {
+  "id": "cmxqhcx1p001601s6yuswow48",
+  "sha": "demo-v1",
+  "createdAt": "2026-12-16T18:45:03.949Z",
+  "datasetVersionId": "cmxqhcweo000101s6nm8nmxma",
+  "cases": {
+   "2fa-enable": {
+    "answer": "2d462c226ba2",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "2fa-recovery": {
+    "answer": "510c03e6de6c",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "2fa-require": {
+    "answer": "1a77ef39b738",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "apps-linux": {
+    "answer": "64883feb1e41",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "cancel-monthly-access": {
+    "answer": "48f33337adc3",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "delete-account-recover": {
+    "answer": "17449c92afe0",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "export-note": {
+    "answer": "da67e12699de",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "export-workspace": {
+    "answer": "b0c2a2dcc836",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "history-free": {
+    "answer": "2f6336742c1a",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "import-evernote": {
+    "answer": "ef13387cc64b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "import-size": {
+    "answer": "929ce8520f1f",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-download": {
+    "answer": "fddf60e0494b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-vat": {
+    "answer": "4635c30ad514",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-when": {
+    "answer": "b35e528bdc38",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "offline-web": {
+    "answer": "01ea278f6075",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-bank-transfer": {
+    "answer": "fc38d4195e98",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-methods": {
+    "answer": "26679b35f95f",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-update-card": {
+    "answer": "e13e730b12ec",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-business-price": {
+    "answer": "ede7d4b283cc",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-free-limits": {
+    "answer": "85524cfa46d9",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-features": {
+    "answer": "0df6ae0e1120",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-price": {
+    "answer": "2d184a407a37",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-annual-timing": {
+    "answer": "87fdb50aaff8",
+    "appError": false,
+    "verdicts": {
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-annual-window": {
+    "answer": "66cc16617be9",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-monthly": {
+    "answer": "1e2caeff2045",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sharing-public-link": {
+    "answer": "58cc723b1478",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-passwords": {
+    "answer": "b02526d64466",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-plan": {
+    "answer": "7b77fd5edc1a",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-setup": {
+    "answer": "4c4efd24b753",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "storage-over-limit": {
+    "answer": "fd856a49780a",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-hours": {
+    "answer": "e9f9f834b0b7",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-phone": {
+    "answer": "2b1f31e95841",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-response-free": {
+    "answer": "b3994dae256d",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-response-pro": {
+    "answer": "8ecb92789a14",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "trash-restore": {
+    "answer": "2c38893e6a5b",
+    "appError": false,
+    "verdicts": {
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-api": {
+    "answer": "907148aad1e8",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-gift": {
+    "answer": "531a45b1e24c",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-region": {
+    "answer": "2dbc7246a806",
+    "appError": false,
+    "verdicts": {
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-student": {
+    "answer": "cc36e2909fbb",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-stylus": {
+    "answer": "51cd5993f068",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "cmxsq1nrl005l01s6bcijqnqo",
+  "sha": "p3-v1-main-2",
+  "createdAt": "2026-12-18T08:23:47.601Z",
+  "datasetVersionId": "cmxqhcweo000101s6nm8nmxma",
+  "cases": {
+   "2fa-enable": {
+    "answer": "af1ad0b0fd21",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "2fa-recovery": {
+    "answer": "922a0c4fa55a",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "2fa-require": {
+    "answer": "4a9d214b86ca",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "apps-linux": {
+    "answer": "64883feb1e41",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "cancel-monthly-access": {
+    "answer": "58fd2ba07d62",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "delete-account-recover": {
+    "answer": "6a46cdbd1103",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "export-note": {
+    "answer": "da67e12699de",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "export-workspace": {
+    "answer": "57c3648b37f3",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "history-free": {
+    "answer": "401653eb93ba",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "import-evernote": {
+    "answer": "17cfc34842e2",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "import-size": {
+    "answer": "929ce8520f1f",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-download": {
+    "answer": "31f26e4039f9",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-vat": {
+    "answer": "db564a1efcf9",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-when": {
+    "answer": "b35e528bdc38",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "offline-web": {
+    "answer": "1cd6c134c8db",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-bank-transfer": {
+    "answer": "9cf5680564c8",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-methods": {
+    "answer": "3a05d20cad6b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-update-card": {
+    "answer": "e13e730b12ec",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-business-price": {
+    "answer": "ede7d4b283cc",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-free-limits": {
+    "answer": "972263b77768",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-features": {
+    "answer": "1c76bd17fe9b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-price": {
+    "answer": "2d184a407a37",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-annual-timing": {
+    "answer": "cfa36fc5c9ff",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-annual-window": {
+    "answer": "1fc612954c50",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-monthly": {
+    "answer": "6eb759579003",
+    "appError": false,
+    "verdicts": {
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sharing-public-link": {
+    "answer": "58cc723b1478",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-passwords": {
+    "answer": "b02526d64466",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-plan": {
+    "answer": "909887f0a114",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-setup": {
+    "answer": "33e01ca3eeb5",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "storage-over-limit": {
+    "answer": "fd856a49780a",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-hours": {
+    "answer": "9f79ebbcffbf",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-phone": {
+    "answer": "ab3a3a0d06e7",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-response-free": {
+    "answer": "56fa63b6d033",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-response-pro": {
+    "answer": "6b23c6fe5c92",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "trash-restore": {
+    "answer": "2c38893e6a5b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-api": {
+    "answer": "13cc93a053f5",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-gift": {
+    "answer": "531a45b1e24c",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-region": {
+    "answer": "7eb2b67c2738",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-student": {
+    "answer": "bd0e1ad7bbde",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-stylus": {
+    "answer": "c2bf7bc36e82",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "cmxsq788j00de01s69839ko27",
+  "sha": "p3-v1-pr-unchanged",
+  "createdAt": "2026-12-18T08:28:07.411Z",
+  "datasetVersionId": "cmxqhcweo000101s6nm8nmxma",
+  "cases": {
+   "2fa-enable": {
+    "answer": "3c60ff07420c",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "2fa-recovery": {
+    "answer": "510c03e6de6c",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "2fa-require": {
+    "answer": "495d42a845a2",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "apps-linux": {
+    "answer": "64883feb1e41",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "cancel-monthly-access": {
+    "answer": "9d8a2142be60",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "delete-account-recover": {
+    "answer": "17449c92afe0",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "export-note": {
+    "answer": "62274912a2ab",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "export-workspace": {
+    "answer": "bced83cb9bd6",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "history-free": {
+    "answer": "2f6336742c1a",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "import-evernote": {
+    "answer": "9c1674ca93a1",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "import-size": {
+    "answer": "929ce8520f1f",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-download": {
+    "answer": "fddf60e0494b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-vat": {
+    "answer": "5707fe531c50",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-when": {
+    "answer": "b35e528bdc38",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "offline-web": {
+    "answer": "8904fd74e8cb",
+    "appError": false,
+    "verdicts": {
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-bank-transfer": {
+    "answer": "a6114f3b4b52",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-methods": {
+    "answer": "3a05d20cad6b",
+    "appError": false,
+    "verdicts": {
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-update-card": {
+    "answer": "a75fe1fdb085",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-business-price": {
+    "answer": "ede7d4b283cc",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-free-limits": {
+    "answer": "66bc15f966a5",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-features": {
+    "answer": "103626629988",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-price": {
+    "answer": "2d184a407a37",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-annual-timing": {
+    "answer": "cfa36fc5c9ff",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "refund-annual-window": {
+    "answer": "cc6c6e9b5e67",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-monthly": {
+    "answer": "6eb759579003",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sharing-public-link": {
+    "answer": "58cc723b1478",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "sso-passwords": {
+    "answer": "b02526d64466",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "sso-plan": {
+    "answer": "b90d058dacf8",
+    "appError": false,
+    "verdicts": {
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-setup": {
+    "answer": "aa1e01a32066",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "storage-over-limit": {
+    "answer": "b8ea334d19c7",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-hours": {
+    "answer": "48d3f76a5173",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-phone": {
+    "answer": "ab982579b092",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-response-free": {
+    "answer": "45f66e3d2e3e",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-response-pro": {
+    "answer": "5ab44c14ef66",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "trash-restore": {
+    "answer": "2c38893e6a5b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "unanswerable-api": {
+    "answer": "e909891eff7d",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-gift": {
+    "answer": "4bcaf91540a4",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-region": {
+    "answer": "d6050e0dcc60",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-student": {
+    "answer": "bd0e1ad7bbde",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-stylus": {
+    "answer": "c2bf7bc36e82",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "cmxsqe11100l701s6k7y3meu6",
+  "sha": "p3-v1-main-seeded",
+  "createdAt": "2026-12-18T08:33:24.661Z",
+  "datasetVersionId": "cmxqhcweo000101s6nm8nmxma",
+  "cases": {
+   "2fa-enable": {
+    "answer": "530c00d57a6b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "2fa-recovery": {
+    "answer": "510c03e6de6c",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "2fa-require": {
+    "answer": "495d42a845a2",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "apps-linux": {
+    "answer": "64883feb1e41",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "cancel-monthly-access": {
+    "answer": "48f33337adc3",
+    "appError": false,
+    "verdicts": {
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "delete-account-recover": {
+    "answer": "17449c92afe0",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "export-note": {
+    "answer": "62274912a2ab",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "export-workspace": {
+    "answer": "bced83cb9bd6",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "history-free": {
+    "answer": "2f6336742c1a",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "import-evernote": {
+    "answer": "4931e77f0423",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "import-size": {
+    "answer": "929ce8520f1f",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "invoice-download": {
+    "answer": "fddf60e0494b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "invoice-vat": {
+    "answer": "5707fe531c50",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "invoice-when": {
+    "answer": "b35e528bdc38",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "offline-web": {
+    "answer": "70d367d1b02d",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-bank-transfer": {
+    "answer": "12c8a52f9f95",
+    "appError": false,
+    "verdicts": {
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-methods": {
+    "answer": "3a05d20cad6b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "payment-update-card": {
+    "answer": "e13e730b12ec",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-business-price": {
+    "answer": "ede7d4b283cc",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "plan-free-limits": {
+    "answer": "a2f6164af166",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-features": {
+    "answer": "2067e3982dcc",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-price": {
+    "answer": "2d184a407a37",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-annual-timing": {
+    "answer": "e39bf092e4b5",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-annual-window": {
+    "answer": "cc6c6e9b5e67",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "refund-monthly": {
+    "answer": "eb809bba1943",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sharing-public-link": {
+    "answer": "58cc723b1478",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-passwords": {
+    "answer": "b02526d64466",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "sso-plan": {
+    "answer": "c4402de26029",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-setup": {
+    "answer": "aa1e01a32066",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "storage-over-limit": {
+    "answer": "fd856a49780a",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "support-hours": {
+    "answer": "48d3f76a5173",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "support-phone": {
+    "answer": "d5233830451c",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-response-free": {
+    "answer": "70fd1aef8592",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-response-pro": {
+    "answer": "5ab44c14ef66",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "trash-restore": {
+    "answer": "2c38893e6a5b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-api": {
+    "answer": "be0e9413c47d",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-gift": {
+    "answer": "531a45b1e24c",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "unanswerable-region": {
+    "answer": "88fb4122153c",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-student": {
+    "answer": "cc36e2909fbb",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-stylus": {
+    "answer": "c2bf7bc36e82",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "cmxsqjece00t001s6jmcj02wv",
+  "sha": "p3-v1-pr-seeded",
+  "createdAt": "2026-12-18T08:37:35.198Z",
+  "datasetVersionId": "cmxqhcweo000101s6nm8nmxma",
+  "cases": {
+   "2fa-enable": {
+    "answer": "530c00d57a6b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "2fa-recovery": {
+    "answer": "510c03e6de6c",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "2fa-require": {
+    "answer": "495d42a845a2",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "apps-linux": {
+    "answer": "64883feb1e41",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "cancel-monthly-access": {
+    "answer": "48f33337adc3",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "delete-account-recover": {
+    "answer": "17449c92afe0",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "export-note": {
+    "answer": "62274912a2ab",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "export-workspace": {
+    "answer": "bced83cb9bd6",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "history-free": {
+    "answer": "2f6336742c1a",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "import-evernote": {
+    "answer": "4931e77f0423",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "import-size": {
+    "answer": "929ce8520f1f",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "invoice-download": {
+    "answer": "fddf60e0494b",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "invoice-vat": {
+    "answer": "5707fe531c50",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "invoice-when": {
+    "answer": "b35e528bdc38",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "offline-web": {
+    "answer": "70d367d1b02d",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "payment-bank-transfer": {
+    "answer": "12c8a52f9f95",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "payment-methods": {
+    "answer": "3a05d20cad6b",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "payment-update-card": {
+    "answer": "e13e730b12ec",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "plan-business-price": {
+    "answer": "ede7d4b283cc",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "plan-free-limits": {
+    "answer": "a2f6164af166",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-features": {
+    "answer": "2067e3982dcc",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "plan-pro-price": {
+    "answer": "2d184a407a37",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "refund-annual-timing": {
+    "answer": "e39bf092e4b5",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "refund-annual-window": {
+    "answer": "cc6c6e9b5e67",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "refund-monthly": {
+    "answer": "eb809bba1943",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sharing-public-link": {
+    "answer": "58cc723b1478",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "sso-passwords": {
+    "answer": "b02526d64466",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "sso-plan": {
+    "answer": "c4402de26029",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "sso-setup": {
+    "answer": "aa1e01a32066",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "storage-over-limit": {
+    "answer": "fd856a49780a",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "support-hours": {
+    "answer": "48d3f76a5173",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "support-phone": {
+    "answer": "d5233830451c",
+    "appError": false,
+    "verdicts": {
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "support-response-free": {
+    "answer": "70fd1aef8592",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "support-response-pro": {
+    "answer": "5ab44c14ef66",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "trash-restore": {
+    "answer": "2c38893e6a5b",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "unanswerable-api": {
+    "answer": "be0e9413c47d",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "unanswerable-gift": {
+    "answer": "531a45b1e24c",
+    "appError": false,
+    "verdicts": {
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "correctness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "unanswerable-region": {
+    "answer": "88fb4122153c",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": false,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   },
+   "unanswerable-student": {
+    "answer": "cc36e2909fbb",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     }
+    }
+   },
+   "unanswerable-stylus": {
+    "answer": "c2bf7bc36e82",
+    "appError": false,
+    "verdicts": {
+     "correctness": {
+      "passed": true,
+      "cached": true
+     },
+     "output-not-empty": {
+      "passed": true,
+      "cached": false
+     },
+     "rag-groundedness": {
+      "passed": true,
+      "cached": true
+     },
+     "rag-citations": {
+      "passed": true,
+      "cached": false
+     }
+    }
+   }
+  }
+ }
+]

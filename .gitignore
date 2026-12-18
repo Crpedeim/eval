@@ -43,3 +43,6 @@ next-env.d.ts
 /src/generated/prisma
 !.env.example
 .claude/launch.json
+
+# validation harness progress files
+data/validation/*.partial.json*

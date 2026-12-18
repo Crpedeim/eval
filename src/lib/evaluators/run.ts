@@ -20,7 +20,11 @@ type EvaluatorRow = { type: string; config: unknown; projectId: string };
  * dashboard's "Test" button. Throws SkipEvaluation (settle as skipped), PermanentError
  * (bad config), or whatever the evaluator throws.
  */
-export async function evaluateTrace(evaluator: EvaluatorRow, traceId: string): Promise<EvalResult> {
+export async function evaluateTrace(
+  evaluator: EvaluatorRow, traceId: string,
+  /** judgeLimit: false is for the offline validation harness, which judges on purpose. */
+  opts: { judgeLimit?: boolean } = {},
+): Promise<EvalResult> {
   const impl = getEvaluator(evaluator.type);
   if (!impl) throw new PermanentError(`no implementation for type ${evaluator.type}`);
 
@@ -50,7 +54,7 @@ export async function evaluateTrace(evaluator: EvaluatorRow, traceId: string): P
   }
 
   // A gate experiment reserved all its judge calls up front (CI budget), so its runs skip this.
-  if (impl.callsModel(config) && !trace.experimentId && !(await reserveJudgeCall(evaluator.projectId))) {
+  if (impl.callsModel(config) && !trace.experimentId && opts.judgeLimit !== false && !(await reserveJudgeCall(evaluator.projectId))) {
     throw new SkipEvaluation(LIMIT_REACHED);
   }
 

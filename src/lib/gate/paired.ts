@@ -31,6 +31,12 @@ export type PairedOptions = {
   seed: string;
   /** A default-branch run with nothing to compare against may still pass on its floors. */
   onDefaultBranch: boolean;
+  /**
+   * Skip the bootstrap interval and the MDE simulation (the validation harness runs the gate
+   * tens of thousands of times). The regression-mode verdict doesn't use either; the
+   * non-inferiority verdict needs the interval, so it can't be combined with this.
+   */
+  verdictOnly?: boolean;
 };
 
 export type PairedComparison = {
@@ -92,7 +98,7 @@ function repeatStats(results: RunResults, name: string) {
   return { repeatAgreement: agree, icc: icc1(groups) };
 }
 
-function compare(candidate: RunResults, baseline: RunResults, name: string, alpha: number, delta: number, rng: () => number) {
+function compare(candidate: RunResults, baseline: RunResults, name: string, alpha: number, delta: number, rng: () => number, verdictOnly = false) {
   let r = 0, i = 0;
   const diffs: number[] = [];
   for (const [key, byEval] of candidate) {
@@ -103,15 +109,17 @@ function compare(candidate: RunResults, baseline: RunResults, name: string, alph
     if (b.verdict === "pass" && c.verdict === "fail") r++;
     if (b.verdict === "fail" && c.verdict === "pass") i++;
   }
-  const boot = pairedBootstrap(diffs, alpha, rng);
+  const mean = diffs.length ? diffs.reduce((a, b) => a + b, 0) / diffs.length : 0;
+  const boot = verdictOnly ? { mean, lower: NaN, upper: NaN } : pairedBootstrap(diffs, alpha, rng);
   const n = diffs.length;
   // Noise proxy: improvements are what noise alone produces in the other direction, so the
   // noise discordance rate is about 2i/n. Phase 4 replaces this with measured A/A noise.
-  const mde = minimumDetectableEffect({ n, noise: n ? (2 * i) / n : 0, alpha, delta, rng });
+  const mde = verdictOnly ? null : minimumDetectableEffect({ n, noise: n ? (2 * i) / n : 0, alpha, delta, rng });
   return { n, regressions: r, improvements: i, meanDiff: boot.mean, lower: boot.lower, upper: boot.upper, p: mcnemarRegressionP(r, i), pAdjusted: null, mde } as PairedComparison;
 }
 
 export function pairedGate(rules: PairedRule[], candidate: RunResults, baseline: Baseline | null, opts: PairedOptions): GateStats {
+  if (opts.verdictOnly && opts.mode === "noninferiority") throw new Error("verdictOnly can't decide non-inferiority (it needs the interval)");
   const rng = seededRandom(seedFrom(opts.seed));
   const regressions: CaseChange[] = [], improvements: CaseChange[] = [];
 
@@ -120,7 +128,7 @@ export function pairedGate(rules: PairedRule[], candidate: RunResults, baseline:
     const c = passRate(candidate, rule.name);
     const note = baselineNote(baseline, rule.name, rule.configHash);
     const b = note === null ? passRate(baseline!.results, rule.name) : null;
-    const paired = note === null ? compare(candidate, baseline!.results, rule.name, opts.alpha, delta, rng) : null;
+    const paired = note === null ? compare(candidate, baseline!.results, rule.name, opts.alpha, delta, rng, opts.verdictOnly) : null;
     if (note === null) {
       const ch = caseChanges(candidate, baseline!.results, rule.name);
       regressions.push(...ch.regressions);

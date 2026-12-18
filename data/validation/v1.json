@@ -1,0 +1,3314 @@
+{
+ "label": "v1",
+ "experimentId": "cmxsqe11100l701s6k7y3meu6",
+ "passes": 8,
+ "judgeModel": "gemini-3.8-flash",
+ "collectedAt": "2026-12-18T16:08:23.622Z",
+ "evaluators": [
+  {
+   "name": "rag-groundedness",
+   "type": "llm_judge",
+   "judge": true
+  },
+  {
+   "name": "correctness",
+   "type": "llm_judge",
+   "judge": true
+  },
+  {
+   "name": "rag-citations",
+   "type": "assertion",
+   "judge": false
+  },
+  {
+   "name": "output-not-empty",
+   "type": "assertion",
+   "judge": false
+  }
+ ],
+ "judgeCalls": 640,
+ "judgeCostUsd": 0.739348,
+ "seconds": 479,
+ "cases": {
+  "2fa-enable": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "2fa-recovery": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "2fa-require": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "apps-linux": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 0.9
+    },
+    {
+     "passed": false,
+     "score": 0.5
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": false,
+     "score": 0.5
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "cancel-monthly-access": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "delete-account-recover": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "export-note": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "export-workspace": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "history-free": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "import-evernote": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "import-size": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "invoice-download": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "invoice-vat": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "invoice-when": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "offline-web": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "payment-bank-transfer": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "payment-methods": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "payment-update-card": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "plan-business-price": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "plan-free-limits": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "plan-pro-features": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "plan-pro-price": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "refund-annual-timing": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "refund-annual-window": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "refund-monthly": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "sharing-public-link": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "sso-passwords": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "sso-plan": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "sso-setup": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "storage-over-limit": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "support-hours": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "support-phone": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "support-response-free": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "support-response-pro": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "trash-restore": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "unanswerable-api": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": false,
+     "score": 0
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "unanswerable-gift": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "unanswerable-region": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": false,
+     "score": 0
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "unanswerable-student": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  },
+  "unanswerable-stylus": {
+   "rag-groundedness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "correctness": [
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    },
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "rag-citations": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ],
+   "output-not-empty": [
+    {
+     "passed": true,
+     "score": 1
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,592 @@
+{
+ "opts": {
+  "alpha": 0.05,
+  "delta": 0.05
+ },
+ "aaTrials": 20000,
+ "powerTrials": 2000,
+ "helpcenter": {
+  "collected": {
+   "passes": 8,
+   "judgeCalls": 640,
+   "judgeCostUsd": 0.739348
+  },
+  "noise": [
+   {
+    "evaluator": "rag-groundedness",
+    "judge": true,
+    "cases": 40,
+    "judgments": 320,
+    "passRate": 1,
+    "mixedCases": 0
+   },
+   {
+    "evaluator": "correctness",
+    "judge": true,
+    "cases": 40,
+    "judgments": 320,
+    "passRate": 0.99375,
+    "mixedCases": 1
+   },
+   {
+    "evaluator": "rag-citations",
+    "judge": false,
+    "cases": 40,
+    "judgments": 40,
+    "passRate": 0.95,
+    "mixedCases": 0
+   },
+   {
+    "evaluator": "output-not-empty",
+    "judge": false,
+    "cases": 40,
+    "judgments": 40,
+    "passRate": 1,
+    "mixedCases": 0
+   }
+  ],
+  "aa": [
+   {
+    "n": 40,
+    "trials": 20000,
+    "fails": {
+     "threshold": 0,
+     "unpaired": 0,
+     "paired": 0,
+     "paired+cache": 0
+    }
+   },
+   {
+    "n": 80,
+    "trials": 20000,
+    "fails": {
+     "threshold": 0,
+     "unpaired": 0,
+     "paired": 0,
+     "paired+cache": 0
+    }
+   },
+   {
+    "n": 160,
+    "trials": 20000,
+    "fails": {
+     "threshold": 0,
+     "unpaired": 0,
+     "paired": 0,
+     "paired+cache": 0
+    }
+   }
+  ],
+  "powerSynthetic": {
+   "target": "correctness",
+   "rows": [
+    {
+     "n": 40,
+     "effect": 0.05,
+     "realizedDrop": 0.049646875,
+     "trials": 2000,
+     "detected": {
+      "threshold": 360,
+      "unpaired": 0,
+      "paired": 0,
+      "paired+cache": 0
+     }
+    },
+    {
+     "n": 40,
+     "effect": 0.1,
+     "realizedDrop": 0.099365625,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 353,
+      "paired": 353,
+      "paired+cache": 0
+     }
+    },
+    {
+     "n": 40,
+     "effect": 0.15,
+     "realizedDrop": 0.149009375,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 1610,
+      "paired": 1687,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 40,
+     "effect": 0.2,
+     "realizedDrop": 0.198653125,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 2000,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 40,
+     "effect": 0.3,
+     "realizedDrop": 0.29806875,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 2000,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 80,
+     "effect": 0.05,
+     "realizedDrop": 0.049675,
+     "trials": 2000,
+     "detected": {
+      "threshold": 447,
+      "unpaired": 134,
+      "paired": 425,
+      "paired+cache": 0
+     }
+    },
+    {
+     "n": 80,
+     "effect": 0.1,
+     "realizedDrop": 0.099334375,
+     "trials": 2000,
+     "detected": {
+      "threshold": 1997,
+      "unpaired": 1875,
+      "paired": 1928,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 80,
+     "effect": 0.15,
+     "realizedDrop": 0.1490328125,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 2000,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 80,
+     "effect": 0.2,
+     "realizedDrop": 0.1988625,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 2000,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 80,
+     "effect": 0.3,
+     "realizedDrop": 0.2981421875,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 2000,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 160,
+     "effect": 0.05,
+     "realizedDrop": 0.0497109375,
+     "trials": 2000,
+     "detected": {
+      "threshold": 584,
+      "unpaired": 1294,
+      "paired": 1304,
+      "paired+cache": 1901
+     }
+    },
+    {
+     "n": 160,
+     "effect": 0.1,
+     "realizedDrop": 0.099378125,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 2000,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 160,
+     "effect": 0.15,
+     "realizedDrop": 0.149053125,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 2000,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 160,
+     "effect": 0.2,
+     "realizedDrop": 0.198753125,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 2000,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    },
+    {
+     "n": 160,
+     "effect": 0.3,
+     "realizedDrop": 0.29811953125,
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 2000,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    }
+   ]
+  },
+  "passPairs": {
+   "pairs": 28,
+   "observed": {
+    "mean": 0.42857142857142855,
+    "sd": 0.5039526306789697,
+    "max": 1
+   },
+   "simulated": {
+    "mean": 0.37435,
+    "sd": 0.48396672270863667,
+    "max": 1
+   },
+   "failsPerPass": [
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "orderedPairs": 56,
+   "gateFails": {
+    "threshold": 0,
+    "unpaired": 0,
+    "paired": 0,
+    "paired+cache": 0
+   }
+  },
+  "degraded": {
+   "collected": {
+    "judgeCalls": 640,
+    "judgeCostUsd": 0.787144
+   },
+   "noise": [
+    {
+     "evaluator": "rag-groundedness",
+     "judge": true,
+     "cases": 40,
+     "judgments": 320,
+     "passRate": 1,
+     "mixedCases": 0
+    },
+    {
+     "evaluator": "correctness",
+     "judge": true,
+     "cases": 40,
+     "judgments": 320,
+     "passRate": 0.8625,
+     "mixedCases": 1
+    },
+    {
+     "evaluator": "rag-citations",
+     "judge": false,
+     "cases": 40,
+     "judgments": 40,
+     "passRate": 0.85,
+     "mixedCases": 0
+    },
+    {
+     "evaluator": "output-not-empty",
+     "judge": false,
+     "cases": 40,
+     "judgments": 40,
+     "passRate": 1,
+     "mixedCases": 0
+    }
+   ],
+   "rows": [
+    {
+     "n": 40,
+     "share": 0.5,
+     "expectedDrop": {
+      "rag-groundedness": 0,
+      "correctness": 0.067515625,
+      "rag-citations": 0.0508125,
+      "output-not-empty": 0
+     },
+     "trials": 2000,
+     "detected": {
+      "threshold": 1248,
+      "unpaired": 22,
+      "paired": 152,
+      "paired+cache": 121
+     }
+    },
+    {
+     "n": 40,
+     "share": 1,
+     "expectedDrop": {
+      "rag-groundedness": 0,
+      "correctness": 0.13125,
+      "rag-citations": 0.1,
+      "output-not-empty": 0
+     },
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 734,
+      "paired": 1754,
+      "paired+cache": 1754
+     }
+    },
+    {
+     "n": 80,
+     "share": 0.5,
+     "expectedDrop": {
+      "rag-groundedness": 0,
+      "correctness": 0.0651734375,
+      "rag-citations": 0.05005,
+      "output-not-empty": 0
+     },
+     "trials": 2000,
+     "detected": {
+      "threshold": 1334,
+      "unpaired": 793,
+      "paired": 1172,
+      "paired+cache": 1222
+     }
+    },
+    {
+     "n": 80,
+     "share": 1,
+     "expectedDrop": {
+      "rag-groundedness": 0,
+      "correctness": 0.1314015625,
+      "rag-citations": 0.0993625,
+      "output-not-empty": 0
+     },
+     "trials": 2000,
+     "detected": {
+      "threshold": 1979,
+      "unpaired": 1871,
+      "paired": 1956,
+      "paired+cache": 1956
+     }
+    },
+    {
+     "n": 160,
+     "share": 0.5,
+     "expectedDrop": {
+      "rag-groundedness": 0,
+      "correctness": 0.06608984375,
+      "rag-citations": 0.050303125,
+      "output-not-empty": 0
+     },
+     "trials": 2000,
+     "detected": {
+      "threshold": 1535,
+      "unpaired": 1649,
+      "paired": 1710,
+      "paired+cache": 1725
+     }
+    },
+    {
+     "n": 160,
+     "share": 1,
+     "expectedDrop": {
+      "rag-groundedness": 0,
+      "correctness": 0.13110546875,
+      "rag-citations": 0.099990625,
+      "output-not-empty": 0
+     },
+     "trials": 2000,
+     "detected": {
+      "threshold": 2000,
+      "unpaired": 1999,
+      "paired": 2000,
+      "paired+cache": 2000
+     }
+    }
+   ]
+  },
+  "live": [
+   {
+    "a": "demo-v1",
+    "b": "p3-v1-main-2",
+    "cases": 40,
+    "identicalAnswers": 12,
+    "discordant": 0,
+    "freshVerdicts": 160,
+    "predictedDiscordantFromJudgeNoise": 0.375,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   },
+   {
+    "a": "demo-v1",
+    "b": "p3-v1-pr-unchanged",
+    "cases": 40,
+    "identicalAnswers": 12,
+    "discordant": 0,
+    "freshVerdicts": 134,
+    "predictedDiscordantFromJudgeNoise": 0,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   },
+   {
+    "a": "demo-v1",
+    "b": "p3-v1-main-seeded",
+    "cases": 40,
+    "identicalAnswers": 17,
+    "discordant": 0,
+    "freshVerdicts": 110,
+    "predictedDiscordantFromJudgeNoise": 0,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   },
+   {
+    "a": "demo-v1",
+    "b": "p3-v1-pr-seeded",
+    "cases": 40,
+    "identicalAnswers": 17,
+    "discordant": 0,
+    "freshVerdicts": 80,
+    "predictedDiscordantFromJudgeNoise": 0,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   },
+   {
+    "a": "p3-v1-main-2",
+    "b": "p3-v1-pr-unchanged",
+    "cases": 40,
+    "identicalAnswers": 13,
+    "discordant": 0,
+    "freshVerdicts": 134,
+    "predictedDiscordantFromJudgeNoise": 0,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   },
+   {
+    "a": "p3-v1-main-2",
+    "b": "p3-v1-main-seeded",
+    "cases": 40,
+    "identicalAnswers": 13,
+    "discordant": 0,
+    "freshVerdicts": 110,
+    "predictedDiscordantFromJudgeNoise": 0,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   },
+   {
+    "a": "p3-v1-main-2",
+    "b": "p3-v1-pr-seeded",
+    "cases": 40,
+    "identicalAnswers": 13,
+    "discordant": 0,
+    "freshVerdicts": 80,
+    "predictedDiscordantFromJudgeNoise": 0,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   },
+   {
+    "a": "p3-v1-pr-unchanged",
+    "b": "p3-v1-main-seeded",
+    "cases": 40,
+    "identicalAnswers": 22,
+    "discordant": 0,
+    "freshVerdicts": 110,
+    "predictedDiscordantFromJudgeNoise": 0,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   },
+   {
+    "a": "p3-v1-pr-unchanged",
+    "b": "p3-v1-pr-seeded",
+    "cases": 40,
+    "identicalAnswers": 22,
+    "discordant": 0,
+    "freshVerdicts": 80,
+    "predictedDiscordantFromJudgeNoise": 0,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   },
+   {
+    "a": "p3-v1-main-seeded",
+    "b": "p3-v1-pr-seeded",
+    "cases": 40,
+    "identicalAnswers": 40,
+    "discordant": 0,
+    "freshVerdicts": 80,
+    "predictedDiscordantFromJudgeNoise": 0,
+    "decisions": {
+     "threshold": false,
+     "unpaired": false,
+     "paired": false,
+     "paired+cache": false
+    }
+   }
+  ]
+ }
+}
