@@ -488,6 +488,14 @@ from the passages / say you don't know" instruction **did not** degrade Flash: o
 still declined all 5 unanswerable questions, and the gate passed it, correctly. What changes
 behaviour is the thing worth gating.
 
+### Judge cache (Phase 3)
+
+Gate runs reuse a verdict when the evaluator config, judge model, everything the judge was
+shown, and the repeat index are identical. A re-run of an unchanged app should need no judge
+calls, and an unchanged answer can't flip on judge noise, which raises the paired test's
+power. Reserved budget that a run didn't use is returned when it is scored. Contract:
+[docs/CI_GATE.md](docs/CI_GATE.md#judge-cache).
+
 ### The paired gate (Phase 2)
 
 A fixed "fail if the pass rate dropped more than 5 points" fires on judge noise at 40 cases (3

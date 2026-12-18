@@ -156,12 +156,37 @@ The run's verdict:
 The output lists every case that went pass → fail (and back) with links to both traces,
 plus what Phase 1's fixed drop rule would have said when it disagrees.
 
+## Judge cache
+
+Gate runs reuse a judge verdict when nothing it depends on changed. The key is
+`sha256(evaluator config hash, what the judge was shown, repeat index)`:
+- the **config hash** covers type, rubric, threshold, mode and the concrete judge model, so an
+  edited rubric or a new model never hits an old verdict;
+- **what the judge was shown** is its system prompt and full prompt: input, reference answer,
+  retrieved passages and the answer. Bookkeeping the judge doesn't see (case key, repeat
+  number in metadata) doesn't affect it;
+- the **repeat index** keeps each repeat's own verdict, so repeats of an identical answer still
+  sample the judge independently the first time.
+
+A hit costs nothing and is marked `cached` on the evaluation. Only gate traces use the cache;
+production traces are always judged. Entries older than `JUDGE_CACHE_TTL_DAYS` (default 30)
+are judged again, in case the model behind an id drifts. `JUDGE_CACHE=off` disables it.
+
+Beyond cost, an answer that didn't change gets the baseline's verdict, so it can't flip on
+judge noise. Discordant cases then come from answers that actually changed. That raises the
+paired test's power; its false-alarm rate was already bounded, so it barely moves.
+
+When a run is scored, reserved judge calls it didn't use (cache hits, cases where the app
+failed) go back to the day's CI budget. This happens in the same transaction that completes
+the run, so it happens once. Runs that time out or fail are not refunded. The report shows
+judge calls, cache hits and the hit rate.
+
 ## Cost and limits
 
 - **Judge budget.** Gate runs have their own daily judge budget per project:
   `CI_JUDGE_DAILY_LIMIT`, default 600 judge calls per UTC day. It is separate from the
   200/day for production traces.
-- **Reserved up front.** A run reserves `cases × repeats × judge evaluators` calls when it starts. If
+- **Reserved up front.** A run reserves `cases × repeats × judge evaluators` calls when it starts, and gets back the ones it didn't use when it is scored. If
   they don't fit, it is refused (`429`, exit 2) before your app runs, never half-judged.
   Assertions are free and not counted. Retries of a failed judge call are not counted again.
 - **Limits:** at most 2 gate runs in progress per project, and 8 evaluators per gate.

@@ -500,3 +500,30 @@ The worker is the only thing that costs money while the site is idle.
   Production row counts afterwards were the Phase 1 counts plus exactly what the Phase 1
   live runs had added: traces 6,971, spans 1,351, evaluators 28, eval runs 19,558,
   projects 8, documents 6, chunks 110.
+
+## 11. 2026-12-18: CI gate, Phase 3 (judge cache) **[built and tested; live check blocked]**
+
+- **The cache:** content-addressed per project. The key is sha256 of the evaluator config hash
+  (which includes the concrete judge model), the exact system prompt and prompt the judge
+  sees, and the repeat index. It serves gate traces only, with a 30-day TTL, and `JUDGE_CACHE=off`
+  disables it. Each evaluation records whether it was `cached`.
+- **Reports:** every report shows judge calls, cache hits and the hit rate.
+- **Refunds:** reserved CI judge calls a run didn't use go back to the budget once, in the
+  transaction that completes the run.
+- **Tests:**
+  - 2 unit tests: key sensitivity, and the judge material ignores gate bookkeeping.
+  - 2 integration tests on bench with an injected judge provider:
+    - an identical answer in another run makes no model call;
+    - a changed answer, a changed rubric or another repeat index calls the judge;
+    - production traces are never served from the cache;
+    - 4 entries for 4 distinct keys;
+    - scoring refunded 3 of 5 reserved calls, once, across a retried score job.
+  - The full suite passes 120/120.
+- **Production:**
+  - migration `20261218100000_judge_cache`: row counts identical before and after (traces
+    7,171, spans 1,751, evaluators 28, eval runs 20,358, projects 8, API keys 6,
+    experiments 6);
+  - revision `eval-web-00010`; `/`, `/demo`, `/demo/traces` and `/demo/evaluations` return 200.
+- **Live check not done.** The first live run (v1 on main) failed with 40 app errors because
+  the Gemini key in `.env` returns 402 "prepayment credits are depleted". The gate handled it
+  as designed: exit 1, no judge calls, and all 80 reserved calls returned to the CI budget.

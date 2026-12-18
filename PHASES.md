@@ -579,3 +579,24 @@ Not done (later phases):
 - the judge cache (3);
 - the A/A noise model and power simulation (4);
 - the GitHub Action, PR comment and Experiments page (5).
+
+## CI gate Phase 3: judge cache (2026-12-18)
+
+Built:
+- `src/lib/judge-cache.ts`;
+- the `JudgeCache` table and `EvalRun.cached`;
+- the cache lookup and store in `evaluateTrace` (gate traces only), with the judge's
+  `cacheMaterial`;
+- the CI budget refund at scoring (`releaseCiJudgeCalls`, in the completing transaction);
+- hit rate in stats and in the CLI;
+- a test seam, `setJudgeProviderForTests`.
+
+Checks: tests 120/120 (bench), build and lint clean, deployed as `eval-web-00010`, and
+production row counts unchanged by the migration.
+
+Found:
+- **A wrong test, not wrong code.** A cache integration test passed a stale evaluator row
+  after editing its rubric. The worker always re-reads the evaluator, so the code was right.
+- **Blocked:** the Gemini key's prepaid credits ran out (HTTP 402). The live "re-run makes 0
+  judge calls" check waits for a top-up. Re-run it with a new `--sha`, because `p3-v1-main`
+  holds the stored app-error failure.
